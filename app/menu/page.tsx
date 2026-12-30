@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { Suspense, useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Search, X } from 'lucide-react';
 import { Header } from '@/app/components/Header';
@@ -12,6 +12,14 @@ import { getProducts } from '@/app/services/productService';
 type SortKey = 'newest' | 'price-asc' | 'price-desc' | 'name';
 
 export default function MenuPage() {
+  return (
+    <Suspense fallback={null}>
+      <MenuContent />
+    </Suspense>
+  );
+}
+
+function MenuContent() {
   const searchParams = useSearchParams();
   const initialCategory = searchParams.get('category') || '';
 
@@ -47,11 +55,7 @@ export default function MenuPage() {
 
   const filtered = useMemo(() => {
     let list = [...products];
-
-    if (category) {
-      list = list.filter((p) => p.category === category);
-    }
-
+    if (category) list = list.filter((p) => p.category === category);
     if (search.trim()) {
       const q = search.trim().toLowerCase();
       list = list.filter(
@@ -60,7 +64,6 @@ export default function MenuPage() {
           (p.description || '').toLowerCase().includes(q)
       );
     }
-
     switch (sort) {
       case 'price-asc':
         list.sort((a, b) => (a.price || 0) - (b.price || 0));
@@ -72,10 +75,8 @@ export default function MenuPage() {
         list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
         break;
       default:
-        // 'newest' — Firestore already returns createdAt desc
         break;
     }
-
     return list;
   }, [products, category, search, sort]);
 
@@ -92,7 +93,6 @@ export default function MenuPage() {
       <Header />
       <main className="pt-24 pb-20 min-h-screen bg-canvas">
         <div className="container-page">
-          {/* Page header */}
           <div className="mb-8">
             <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-ink-900">
               Shop
@@ -104,7 +104,6 @@ export default function MenuPage() {
             </p>
           </div>
 
-          {/* Controls */}
           <div className="flex flex-col lg:flex-row gap-3 mb-8">
             <div className="relative flex-1">
               <Search
@@ -121,7 +120,6 @@ export default function MenuPage() {
               />
             </div>
 
-            {/* Category pills */}
             {categories.length > 0 && (
               <div className="flex gap-1.5 overflow-x-auto no-scrollbar lg:order-2">
                 <button
@@ -165,7 +163,6 @@ export default function MenuPage() {
             </select>
           </div>
 
-          {/* Active filter summary */}
           {hasFilters && (
             <div className="flex items-center gap-2 mb-6 text-sm">
               <span className="text-ink-500">Filters:</span>
@@ -190,7 +187,6 @@ export default function MenuPage() {
             </div>
           )}
 
-          {/* Grid */}
           {loading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {Array.from({ length: 6 }).map((_, i) => (
