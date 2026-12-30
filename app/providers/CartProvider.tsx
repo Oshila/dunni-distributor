@@ -2,18 +2,18 @@
 
 import { createContext, useContext, useState, useEffect } from 'react';
 
-interface CartItem {
+export interface CartItem {
   id: string;
   name: string;
   size: string;
   price: number;
   quantity: number;
-  emoji: string;
+  image: string;
 }
 
 interface CartContextType {
   items: CartItem[];
-  addItem: (name: string, size: string, price: number, emoji: string) => void;
+  addItem: (name: string, size: string, price: number, image: string) => void;
   removeItem: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
   clearCart: () => void;
@@ -33,8 +33,22 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     const saved = localStorage.getItem('cart');
     if (saved) {
       try {
-        setItems(JSON.parse(saved));
-      } catch (e) {}
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          // Migrate legacy items (emoji field) to the new shape
+          const migrated: CartItem[] = parsed.map((item: any) => ({
+            id: item.id ?? `${item.name}-${item.size}`,
+            name: item.name,
+            size: item.size,
+            price: item.price ?? 0,
+            quantity: item.quantity ?? 1,
+            image: item.image || '/images/placeholder.jpg',
+          }));
+          setItems(migrated);
+        }
+      } catch (e) {
+        localStorage.removeItem('cart');
+      }
     }
   }, []);
 
@@ -42,33 +56,31 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem('cart', JSON.stringify(items));
   }, [items]);
 
-  const addItem = (name: string, size: string, price: number, emoji: string) => {
+  const addItem = (name: string, size: string, price: number, image: string) => {
     const id = `${name}-${size}`;
-    setItems(prev => {
-      const existing = prev.find(item => item.name === name && item.size === size);
+    setItems((prev) => {
+      const existing = prev.find((item) => item.id === id);
       if (existing) {
-        return prev.map(item => 
-          item.name === name && item.size === size 
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
+        return prev.map((item) =>
+          item.id === id ? { ...item, quantity: item.quantity + 1 } : item
         );
       }
-      return [...prev, { id, name, size, price, quantity: 1, emoji }];
+      return [...prev, { id, name, size, price, quantity: 1, image }];
     });
     setIsOpen(true);
   };
 
   const removeItem = (id: string) => {
-    setItems(prev => prev.filter(item => item.id !== id));
+    setItems((prev) => prev.filter((item) => item.id !== id));
   };
 
   const updateQuantity = (id: string, quantity: number) => {
-    if (quantity === 0) {
+    if (quantity <= 0) {
       removeItem(id);
       return;
     }
-    setItems(prev => 
-      prev.map(item => item.id === id ? { ...item, quantity } : item)
+    setItems((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, quantity } : item))
     );
   };
 
@@ -81,17 +93,19 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
-    <CartContext.Provider value={{
-      items,
-      addItem,
-      removeItem,
-      updateQuantity,
-      clearCart,
-      total,
-      itemCount,
-      isOpen,
-      setIsOpen
-    }}>
+    <CartContext.Provider
+      value={{
+        items,
+        addItem,
+        removeItem,
+        updateQuantity,
+        clearCart,
+        total,
+        itemCount,
+        isOpen,
+        setIsOpen,
+      }}
+    >
       {children}
     </CartContext.Provider>
   );

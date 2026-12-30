@@ -5,99 +5,129 @@ import Link from 'next/link';
 import { ShoppingBag, Menu, X } from 'lucide-react';
 import { useCart } from '@/app/providers/CartProvider';
 
+const NAV_LINKS = [
+  { href: '/', label: 'Home' },
+  { href: '/menu', label: 'Shop' },
+  { href: '/about', label: 'About' },
+  { href: '/my-orders', label: 'Orders' },
+];
+
 export const Header = () => {
   const { itemCount, setIsOpen } = useCart();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-    };
-    window.addEventListener('scroll', handleScroll);
+    const handleScroll = () => setIsScrolled(window.scrollY > 8);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  useEffect(() => {
+    document.body.style.overflow = isMobileMenuOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isMobileMenuOpen]);
+
   return (
-    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-      isScrolled ? 'bg-white/95 backdrop-blur-md shadow-sm' : 'bg-transparent'
-    }`}>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+    <header
+      className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-200 ${
+        isScrolled || isMobileMenuOpen
+          ? 'bg-surface/95 backdrop-blur-md border-b border-border'
+          : 'bg-transparent'
+      }`}
+    >
+      <div className="container-page">
         <div className="flex items-center justify-between h-16 sm:h-20">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 group">
-            <div className="w-10 h-10 bg-gradient-to-r from-rose-400 to-pink-500 rounded-xl flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
-              <span className="text-white text-xl">👗</span>
-            </div>
-            <div>
-              <h1 className="text-xl font-bold text-gray-800">
-                <span className="text-gradient">Dunni</span>
-              </h1>
-            </div>
+          {/* Wordmark */}
+          <Link
+            href="/"
+            className="flex items-baseline gap-1.5 group"
+            aria-label="Tayo's Store — home"
+          >
+            <span className="text-lg sm:text-xl font-semibold tracking-tight text-ink-900">
+              Tayo&apos;s
+            </span>
+            <span className="text-lg sm:text-xl font-semibold tracking-tight text-brand-600">
+              Store
+            </span>
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8">
-            <Link href="/" className="text-sm font-semibold text-gray-700 hover:text-rose-500 transition-colors">
-              Home
-            </Link>
-            <Link href="/menu" className="text-sm font-semibold text-gray-700 hover:text-rose-500 transition-colors">
-              Shop
-            </Link>
-            <Link href="/about" className="text-sm font-semibold text-gray-700 hover:text-rose-500 transition-colors">
-              About
-            </Link>
-            <Link href="/my-orders" className="text-sm font-semibold text-gray-700 hover:text-rose-500 transition-colors">
-              My Orders
-            </Link>
+          {/* Desktop nav */}
+          <nav className="hidden md:flex items-center gap-1" aria-label="Primary">
+            {NAV_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="px-3 py-2 text-sm font-medium text-ink-600 hover:text-ink-900 rounded-md transition-colors"
+              >
+                {link.label}
+              </Link>
+            ))}
           </nav>
 
-          {/* Cart & Mobile Menu */}
-          <div className="flex items-center gap-3">
-            <button 
-              onClick={() => setIsOpen(true)} 
-              className="relative p-2 rounded-full hover:bg-rose-50 transition-colors"
+          {/* Cart + mobile toggle */}
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setIsOpen(true)}
+              aria-label={`Open cart${itemCount > 0 ? `, ${itemCount} items` : ''}`}
+              className="relative p-2.5 rounded-full hover:bg-ink-100 transition-colors"
             >
-              <ShoppingBag size={22} className="text-rose-500" />
+              <ShoppingBag size={20} className="text-ink-800" />
               {itemCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[20px] h-5 bg-gradient-to-r from-rose-400 to-pink-500 text-white text-xs font-bold rounded-full flex items-center justify-center px-1.5 shadow-md">
-                  {itemCount}
+                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-brand-600 text-white text-[11px] font-semibold rounded-full flex items-center justify-center leading-none">
+                  {itemCount > 99 ? '99+' : itemCount}
                 </span>
               )}
             </button>
-            
-            <button 
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} 
-              className="md:hidden p-2 rounded-lg hover:bg-rose-50 transition-colors"
+
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen((v) => !v)}
+              aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={isMobileMenuOpen}
+              className="md:hidden p-2.5 rounded-full hover:bg-ink-100 transition-colors"
             >
-              {isMobileMenuOpen ? <X size={22} className="text-gray-700" /> : <Menu size={22} className="text-gray-700" />}
+              {isMobileMenuOpen ? (
+                <X size={20} className="text-ink-800" />
+              ) : (
+                <Menu size={20} className="text-ink-800" />
+              )}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile Menu */}
+      {/* Mobile menu */}
       {isMobileMenuOpen && (
-        <div className="md:hidden bg-white/95 backdrop-blur-md border-b border-rose-100 shadow-lg">
-          <div className="p-4 space-y-2">
-            <Link href="/" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 p-3 rounded-xl hover:bg-rose-50 transition-colors text-gray-700 hover:text-rose-500 font-medium">
-              Home
-            </Link>
-            <Link href="/menu" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 p-3 rounded-xl hover:bg-rose-50 transition-colors text-gray-700 hover:text-rose-500 font-medium">
-              Shop
-            </Link>
-            <Link href="/about" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 p-3 rounded-xl hover:bg-rose-50 transition-colors text-gray-700 hover:text-rose-500 font-medium">
-              About
-            </Link>
-            <Link href="/my-orders" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 p-3 rounded-xl hover:bg-rose-50 transition-colors text-gray-700 hover:text-rose-500 font-medium">
-              My Orders
-            </Link>
-            <div className="pt-2 border-t border-rose-100">
-              <Link href="/menu" className="block w-full py-3 bg-gradient-to-r from-rose-400 to-pink-500 text-white font-semibold rounded-xl text-center hover:shadow-lg transition-all">
-                Shop Now
+        <div className="md:hidden bg-surface border-b border-border">
+          <nav className="container-page py-3" aria-label="Mobile">
+            <ul className="flex flex-col">
+              {NAV_LINKS.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="block px-3 py-3 text-base font-medium text-ink-700 hover:text-ink-900 hover:bg-ink-50 rounded-md transition-colors"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="pt-3 mt-2 border-t border-border">
+              <Link
+                href="/menu"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="block w-full py-3 bg-brand-600 text-white text-center font-medium rounded-lg hover:bg-brand-700 transition-colors"
+              >
+                Shop now
               </Link>
             </div>
-          </div>
+          </nav>
         </div>
       )}
     </header>

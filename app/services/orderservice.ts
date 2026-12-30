@@ -1,14 +1,22 @@
 import { db } from '@/app/lib/firebase';
-import { 
-  collection, 
-  addDoc, 
-  getDocs, 
-  query, 
-  orderBy, 
-  doc, 
+import {
+  collection,
+  addDoc,
+  getDocs,
+  query,
+  orderBy,
+  doc,
   updateDoc,
-  Timestamp 
+  Timestamp,
 } from 'firebase/firestore';
+
+export interface OrderItem {
+  name: string;
+  size: string;
+  quantity: number;
+  price: number;
+  image: string;
+}
 
 export interface Order {
   id?: string;
@@ -19,13 +27,7 @@ export interface Order {
     email: string;
     address: string;
   };
-  items: {
-    name: string;
-    size: string;
-    quantity: number;
-    price: number;
-    emoji: string;
-  }[];
+  items: OrderItem[];
   total: number;
   paymentReference: string;
   status: 'pending' | 'processing' | 'completed' | 'cancelled';
@@ -37,7 +39,7 @@ export const saveOrder = async (orderData: Omit<Order, 'id' | 'createdAt'>) => {
   try {
     const docRef = await addDoc(collection(db, 'orders'), {
       ...orderData,
-      createdAt: Timestamp.now()
+      createdAt: Timestamp.now(),
     });
     return { success: true, id: docRef.id };
   } catch (error: any) {

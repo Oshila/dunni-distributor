@@ -2,19 +2,24 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { AdminSidebar } from '@/app/components/admin/AdminSidebar';
 import { addProduct } from '@/app/services/productService';
 import { uploadImage } from '@/app/services/uploadService';
-import { Plus, X, Upload, Trash2 } from 'lucide-react';
+import { Plus, X, Upload, Trash2, CheckCircle, AlertCircle, ArrowLeft } from 'lucide-react';
+
+const PRESET_CATEGORIES = ['Dresses', 'Bags', 'Shoes', 'Accessories', 'Jewelry'];
+
+type Feedback = { type: 'success' | 'error'; message: string } | null;
 
 export default function AdminProductsPage() {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  
+
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
-  
+
   const [formData, setFormData] = useState({
     name: '',
     category: '',
@@ -24,12 +29,13 @@ export default function AdminProductsPage() {
     sizes: [] as string[],
     colors: [] as string[],
     inStock: true,
-    featured: false
+    featured: false,
   });
   const [newSize, setNewSize] = useState('');
   const [newColor, setNewColor] = useState('');
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState('');
+  const [feedback, setFeedback] = useState<Feedback>(null);
 
   useEffect(() => {
     const auth = localStorage.getItem('adminAuth');
@@ -38,104 +44,104 @@ export default function AdminProductsPage() {
     } else {
       router.push('/admin');
     }
-  }, []);
+  }, [router]);
+
+  // Auto-dismiss feedback
+  useEffect(() => {
+    if (!feedback) return;
+    const t = setTimeout(() => setFeedback(null), 4000);
+    return () => clearTimeout(t);
+  }, [feedback]);
 
   const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      setImageFile(file);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImagePreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setFeedback({ type: 'error', message: 'Please select an image file.' });
+      return;
     }
+    if (file.size > 5 * 1024 * 1024) {
+      setFeedback({ type: 'error', message: 'Image must be under 5MB.' });
+      return;
+    }
+    setImageFile(file);
+    const reader = new FileReader();
+    reader.onloadend = () => setImagePreview(reader.result as string);
+    reader.readAsDataURL(file);
   };
 
- const handleUploadImage = async () => {
-  if (!imageFile) {
-    alert('Please select an image first');
-    return;
-  }
-  
-  setUploadingImage(true);
-  console.log('Starting image upload...');
-  console.log('File:', imageFile.name, imageFile.type, imageFile.size);
-  
-  try {
-    const url = await uploadImage(imageFile);
-    console.log('Upload successful, URL:', url);
-    
-    setFormData({ ...formData, image: url });
-    setImageFile(null);
-    setImagePreview('');
-    alert('✅ Image uploaded successfully!');
-  } catch (error: any) {
-    console.error('Upload error:', error);
-    alert(`❌ Upload failed: ${error.message || 'Unknown error'}`);
-  }
-  
-  setUploadingImage(false);
-};
+  const handleUploadImage = async () => {
+    if (!imageFile) {
+      setFeedback({ type: 'error', message: 'Select an image first.' });
+      return;
+    }
+    setUploadingImage(true);
+    try {
+      const url = await uploadImage(imageFile);
+      setFormData((f) => ({ ...f, image: url }));
+      setImageFile(null);
+      setImagePreview('');
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      setFeedback({ type: 'success', message: 'Image uploaded.' });
+    } catch (err: any) {
+      setFeedback({
+        type: 'error',
+        message: `Upload failed: ${err?.message || 'Unknown error'}`,
+      });
+    }
+    setUploadingImage(false);
+  };
 
   const handleAddSize = () => {
-    if (newSize && !formData.sizes.includes(newSize)) {
-      setFormData({ ...formData, sizes: [...formData.sizes, newSize] });
+    const v = newSize.trim();
+    if (v && !formData.sizes.includes(v)) {
+      setFormData((f) => ({ ...f, sizes: [...f.sizes, v] }));
       setNewSize('');
     }
   };
 
   const handleRemoveSize = (size: string) => {
-    setFormData({ ...formData, sizes: formData.sizes.filter(s => s !== size) });
+    setFormData((f) => ({ ...f, sizes: f.sizes.filter((s) => s !== size) }));
   };
 
   const handleAddColor = () => {
-    if (newColor && !formData.colors.includes(newColor)) {
-      setFormData({ ...formData, colors: [...formData.colors, newColor] });
+    const v = newColor.trim();
+    if (v && !formData.colors.includes(v)) {
+      setFormData((f) => ({ ...f, colors: [...f.colors, v] }));
       setNewColor('');
     }
   };
 
   const handleRemoveColor = (color: string) => {
-    setFormData({ ...formData, colors: formData.colors.filter(c => c !== color) });
+    setFormData((f) => ({ ...f, colors: f.colors.filter((c) => c !== color) }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    // Validate required fields
     if (!formData.name || !formData.category || !formData.price || !formData.description) {
-      alert('⚠️ Please fill in all required fields');
+      setFeedback({ type: 'error', message: 'Please fill in all required fields.' });
       return;
     }
-
     if (!formData.image) {
-      alert('⚠️ Please upload a product image first.');
+      setFeedback({ type: 'error', message: 'Upload a product image first.' });
       return;
     }
 
-    setLoading(true);
-    
+    setSaving(true);
     try {
-      const productData = {
-        name: formData.name,
+      const result = await addProduct({
+        name: formData.name.trim(),
         category: formData.category,
-        price: parseInt(formData.price),
-        description: formData.description,
+        price: parseInt(formData.price, 10) || 0,
+        description: formData.description.trim(),
         image: formData.image,
         sizes: formData.sizes,
         colors: formData.colors,
         inStock: formData.inStock,
-        featured: formData.featured
-      };
+        featured: formData.featured,
+      });
 
-      console.log('Saving product:', productData);
-      
-      const result = await addProduct(productData);
-      
       if (result.success) {
-        alert('✅ Product added successfully!');
-        // Reset form
         setFormData({
           name: '',
           category: '',
@@ -145,21 +151,19 @@ export default function AdminProductsPage() {
           sizes: [],
           colors: [],
           inStock: true,
-          featured: false
+          featured: false,
         });
         setImagePreview('');
         setImageFile(null);
-        if (fileInputRef.current) {
-          fileInputRef.current.value = '';
-        }
+        if (fileInputRef.current) fileInputRef.current.value = '';
+        setFeedback({ type: 'success', message: 'Product added.' });
       } else {
-        alert(`❌ Failed to add product: ${result.error || 'Unknown error'}`);
+        setFeedback({ type: 'error', message: 'Could not save product. Try again.' });
       }
-    } catch (error: any) {
-      console.error('Submit error:', error);
-      alert(`❌ Error: ${error.message || 'Unknown error'}`);
+    } catch (err: any) {
+      setFeedback({ type: 'error', message: err?.message || 'Unexpected error.' });
     }
-    setLoading(false);
+    setSaving(false);
   };
 
   const handleLogout = () => {
@@ -167,119 +171,151 @@ export default function AdminProductsPage() {
     router.push('/admin');
   };
 
-  if (!isAuthenticated) {
-    return null;
-  }
+  if (!isAuthenticated) return null;
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-canvas">
       <AdminSidebar onLogout={handleLogout} />
 
-      {/* Main Content */}
       <main className="lg:ml-64 p-6">
-        <div className="max-w-4xl mx-auto">
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-800">Add New Product</h1>
-              <p className="text-gray-500">Fill in the details to add a new product</p>
-            </div>
+        <div className="max-w-3xl mx-auto">
+          <Link
+            href="/admin-products/list"
+            className="inline-flex items-center gap-1.5 text-sm text-ink-600 hover:text-ink-900 transition-colors mb-4"
+          >
+            <ArrowLeft size={14} />
+            Back to products
+          </Link>
+
+          <div className="mb-6">
+            <h1 className="text-2xl font-semibold text-ink-900">Add product</h1>
+            <p className="mt-1 text-sm text-ink-500">
+              Fill in the details below. Fields marked * are required.
+            </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="bg-white rounded-3xl p-6 shadow-md border border-gray-100 space-y-6">
-            {/* Product Name */}
+          {/* Feedback banner */}
+          {feedback && (
+            <div
+              role={feedback.type === 'error' ? 'alert' : 'status'}
+              className={`mb-4 flex items-start gap-2.5 p-3 rounded-lg border text-sm ${
+                feedback.type === 'success'
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                  : 'bg-red-50 border-red-200 text-red-800'
+              }`}
+            >
+              {feedback.type === 'success' ? (
+                <CheckCircle size={16} className="flex-shrink-0 mt-0.5" />
+              ) : (
+                <AlertCircle size={16} className="flex-shrink-0 mt-0.5" />
+              )}
+              <span>{feedback.message}</span>
+            </div>
+          )}
+
+          <form
+            onSubmit={handleSubmit}
+            className="bg-surface rounded-xl border border-border p-5 sm:p-6 space-y-5"
+          >
+            {/* Name */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Product Name *
+              <label htmlFor="p-name" className="block text-sm font-medium text-ink-800 mb-1.5">
+                Product name *
               </label>
               <input
+                id="p-name"
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-rose-400 focus:outline-none transition-colors text-gray-700 placeholder-gray-500"
-                placeholder="e.g., Floral Print Maxi Dress"
+                className="w-full px-3 py-2.5 text-sm rounded-lg border border-border focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition-colors text-ink-800 placeholder-ink-400"
+                placeholder="e.g. Canvas tote bag"
                 required
               />
             </div>
 
-            {/* Category */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Category *
-              </label>
-              <select
-                value={formData.category}
-                onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-rose-400 focus:outline-none transition-colors text-gray-700"
-                required
-              >
-                <option value="">Select category</option>
-                <option value="Dresses">Dresses</option>
-                <option value="Bags">Bags</option>
-                <option value="Shoes">Shoes</option>
-                <option value="Accessories">Accessories</option>
-                <option value="Jewelry">Jewelry</option>
-              </select>
-            </div>
-
-            {/* Price */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Price (₦) *
-              </label>
-              <input
-                type="number"
-                value={formData.price}
-                onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-rose-400 focus:outline-none transition-colors text-gray-700 placeholder-gray-500"
-                placeholder="e.g., 25000"
-                required
-              />
+            {/* Category + Price */}
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="p-category" className="block text-sm font-medium text-ink-800 mb-1.5">
+                  Category *
+                </label>
+                <select
+                  id="p-category"
+                  value={formData.category}
+                  onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                  className="w-full px-3 py-2.5 text-sm rounded-lg border border-border bg-surface focus:border-brand-500 focus:outline-none transition-colors text-ink-800"
+                  required
+                >
+                  <option value="">Select…</option>
+                  {PRESET_CATEGORIES.map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="p-price" className="block text-sm font-medium text-ink-800 mb-1.5">
+                  Price (₦) *
+                </label>
+                <input
+                  id="p-price"
+                  type="number"
+                  min="0"
+                  step="1"
+                  value={formData.price}
+                  onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                  className="w-full px-3 py-2.5 text-sm rounded-lg border border-border focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition-colors text-ink-800 placeholder-ink-400 tabular-nums"
+                  placeholder="e.g. 25000"
+                  required
+                />
+              </div>
             </div>
 
             {/* Description */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="p-desc" className="block text-sm font-medium text-ink-800 mb-1.5">
                 Description *
               </label>
               <textarea
+                id="p-desc"
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 rows={3}
-                className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-rose-400 focus:outline-none transition-colors text-gray-700 placeholder-gray-500 resize-none"
-                placeholder="Describe your product..."
+                className="w-full px-3 py-2.5 text-sm rounded-lg border border-border focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition-colors text-ink-800 placeholder-ink-400 resize-y"
+                placeholder="What should a customer know about it?"
                 required
               />
             </div>
 
-            {/* Image Upload */}
+            {/* Image */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Product Image *
+              <label className="block text-sm font-medium text-ink-800 mb-1.5">
+                Product image *
               </label>
-              
+
               {formData.image ? (
-                <div className="relative">
+                <div className="relative rounded-lg border border-border overflow-hidden bg-ink-50">
                   <img
                     src={formData.image}
-                    alt="Product"
-                    className="w-full h-48 object-contain rounded-xl border border-gray-200 bg-gray-50"
+                    alt="Product preview"
+                    className="w-full h-56 object-contain"
                   />
                   <button
                     type="button"
                     onClick={() => setFormData({ ...formData, image: '' })}
-                    className="absolute top-2 right-2 p-2 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors"
+                    aria-label="Remove image"
+                    className="absolute top-2 right-2 p-1.5 bg-surface border border-border text-ink-700 hover:text-red-600 hover:border-red-200 rounded-md shadow-soft transition-colors"
                   >
-                    <Trash2 size={16} />
+                    <Trash2 size={14} />
                   </button>
                 </div>
               ) : (
-                <div className="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center hover:border-rose-400 transition-colors">
+                <div className="rounded-lg border border-dashed border-border bg-ink-50/50 p-6">
                   {imagePreview ? (
-                    <div>
+                    <div className="space-y-3">
                       <img
                         src={imagePreview}
-                        alt="Preview"
-                        className="w-full h-40 object-contain mb-4"
+                        alt="Selected preview"
+                        className="w-full h-44 object-contain rounded-md bg-surface"
                       />
                       <div className="flex gap-2 justify-center">
                         <button
@@ -287,11 +323,9 @@ export default function AdminProductsPage() {
                           onClick={() => {
                             setImagePreview('');
                             setImageFile(null);
-                            if (fileInputRef.current) {
-                              fileInputRef.current.value = '';
-                            }
+                            if (fileInputRef.current) fileInputRef.current.value = '';
                           }}
-                          className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
+                          className="px-3 py-1.5 text-sm rounded-md border border-border text-ink-700 hover:bg-surface transition-colors"
                         >
                           Cancel
                         </button>
@@ -299,29 +333,33 @@ export default function AdminProductsPage() {
                           type="button"
                           onClick={handleUploadImage}
                           disabled={uploadingImage}
-                          className="px-4 py-2 bg-rose-500 text-white rounded-lg hover:bg-rose-600 transition-colors disabled:opacity-50"
+                          className="px-3 py-1.5 text-sm font-medium rounded-md bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-50 transition-colors"
                         >
-                          {uploadingImage ? 'Uploading...' : 'Upload Image'}
+                          {uploadingImage ? 'Uploading…' : 'Upload image'}
                         </button>
                       </div>
                     </div>
                   ) : (
                     <>
                       <input
-                        type="file"
                         ref={fileInputRef}
-                        onChange={handleImageSelect}
+                        type="file"
                         accept="image/*"
+                        onChange={handleImageSelect}
                         className="hidden"
                       />
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="w-full py-8 flex flex-col items-center gap-2"
+                        className="w-full py-6 flex flex-col items-center gap-2 text-center"
                       >
-                        <Upload size={48} className="text-gray-400" />
-                        <span className="text-gray-500">Click to select an image</span>
-                        <span className="text-xs text-gray-400">PNG, JPG, WEBP up to 5MB</span>
+                        <Upload size={22} className="text-ink-400" />
+                        <span className="text-sm font-medium text-ink-700">
+                          Choose an image
+                        </span>
+                        <span className="text-xs text-ink-500">
+                          PNG, JPG or WEBP — up to 5MB
+                        </span>
                       </button>
                     </>
                   )}
@@ -331,7 +369,7 @@ export default function AdminProductsPage() {
 
             {/* Sizes */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-ink-800 mb-1.5">
                 Sizes
               </label>
               <div className="flex gap-2">
@@ -339,37 +377,49 @@ export default function AdminProductsPage() {
                   type="text"
                   value={newSize}
                   onChange={(e) => setNewSize(e.target.value)}
-                  placeholder="e.g., M"
-                  className="flex-1 px-4 py-3 rounded-xl border border-gray-300 focus:border-rose-400 focus:outline-none transition-colors text-gray-700 placeholder-gray-500"
-                  onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddSize())}
+                  placeholder="e.g. M"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddSize();
+                    }
+                  }}
+                  className="flex-1 px-3 py-2 text-sm rounded-lg border border-border focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition-colors text-ink-800 placeholder-ink-400"
                 />
                 <button
                   type="button"
                   onClick={handleAddSize}
-                  className="px-4 py-3 bg-rose-500 text-white rounded-xl hover:bg-rose-600 transition-colors"
+                  aria-label="Add size"
+                  className="px-3 py-2 rounded-lg border border-border text-ink-700 hover:bg-ink-50 transition-colors"
                 >
-                  <Plus size={20} />
+                  <Plus size={16} />
                 </button>
               </div>
-              <div className="flex flex-wrap gap-2 mt-2">
-                {formData.sizes.map((size) => (
-                  <span key={size} className="inline-flex items-center gap-1 px-3 py-1 bg-rose-100 text-rose-700 rounded-full text-sm">
-                    {size}
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveSize(size)}
-                      className="hover:text-rose-900"
+              {formData.sizes.length > 0 && (
+                <ul className="flex flex-wrap gap-1.5 mt-2">
+                  {formData.sizes.map((size) => (
+                    <li
+                      key={size}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 bg-ink-100 text-ink-700 rounded-md text-xs font-medium"
                     >
-                      <X size={14} />
-                    </button>
-                  </span>
-                ))}
-              </div>
+                      {size}
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveSize(size)}
+                        aria-label={`Remove size ${size}`}
+                        className="text-ink-500 hover:text-red-600 transition-colors"
+                      >
+                        <X size={12} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
 
             {/* Colors */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-ink-800 mb-1.5">
                 Colors
               </label>
               <div className="flex gap-2">
@@ -377,64 +427,78 @@ export default function AdminProductsPage() {
                   type="text"
                   value={newColor}
                   onChange={(e) => setNewColor(e.target.value)}
-                  placeholder="e.g., Red"
-                  className="flex-1 px-4 py-3 rounded-xl border border-gray-300 focus:border-rose-400 focus:outline-none transition-colors text-gray-700 placeholder-gray-500"
-                  onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddColor())}
+                  placeholder="e.g. Red"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddColor();
+                    }
+                  }}
+                  className="flex-1 px-3 py-2 text-sm rounded-lg border border-border focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition-colors text-ink-800 placeholder-ink-400"
                 />
                 <button
                   type="button"
                   onClick={handleAddColor}
-                  className="px-4 py-3 bg-rose-500 text-white rounded-xl hover:bg-rose-600 transition-colors"
+                  aria-label="Add color"
+                  className="px-3 py-2 rounded-lg border border-border text-ink-700 hover:bg-ink-50 transition-colors"
                 >
-                  <Plus size={20} />
+                  <Plus size={16} />
                 </button>
               </div>
-              <div className="flex flex-wrap gap-2 mt-2">
-                {formData.colors.map((color) => (
-                  <span key={color} className="inline-flex items-center gap-1 px-3 py-1 bg-rose-100 text-rose-700 rounded-full text-sm">
-                    {color}
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveColor(color)}
-                      className="hover:text-rose-900"
+              {formData.colors.length > 0 && (
+                <ul className="flex flex-wrap gap-1.5 mt-2">
+                  {formData.colors.map((color) => (
+                    <li
+                      key={color}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 bg-ink-100 text-ink-700 rounded-md text-xs font-medium"
                     >
-                      <X size={14} />
-                    </button>
-                  </span>
-                ))}
-              </div>
+                      {color}
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveColor(color)}
+                        aria-label={`Remove color ${color}`}
+                        className="text-ink-500 hover:text-red-600 transition-colors"
+                      >
+                        <X size={12} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
 
-            {/* Toggle Options */}
-            <div className="flex gap-6">
+            {/* Toggles */}
+            <div className="flex flex-wrap gap-6 pt-1">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={formData.inStock}
                   onChange={(e) => setFormData({ ...formData, inStock: e.target.checked })}
-                  className="w-4 h-4 text-rose-500 focus:ring-rose-500"
+                  className="w-4 h-4 accent-brand-600"
                 />
-                <span className="text-sm text-gray-700">In Stock</span>
+                <span className="text-sm text-ink-700">In stock</span>
               </label>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={formData.featured}
                   onChange={(e) => setFormData({ ...formData, featured: e.target.checked })}
-                  className="w-4 h-4 text-rose-500 focus:ring-rose-500"
+                  className="w-4 h-4 accent-brand-600"
                 />
-                <span className="text-sm text-gray-700">Featured</span>
+                <span className="text-sm text-ink-700">Featured on homepage</span>
               </label>
             </div>
 
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-4 bg-gradient-to-r from-rose-400 to-pink-500 text-white font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {loading ? 'Adding Product...' : 'Add Product'}
-            </button>
+            {/* Submit */}
+            <div className="pt-2">
+              <button
+                type="submit"
+                disabled={saving}
+                className="w-full sm:w-auto px-6 py-2.5 text-sm font-medium rounded-lg bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                {saving ? 'Saving…' : 'Add product'}
+              </button>
+            </div>
           </form>
         </div>
       </main>

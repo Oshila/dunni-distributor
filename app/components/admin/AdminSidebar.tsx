@@ -2,83 +2,119 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { 
-  LayoutDashboard, 
-  Package, 
-  ShoppingBag, 
-  Plus, 
-  List, 
-  Users, 
-  Settings, 
+import { useEffect, useState } from 'react';
+import {
+  LayoutDashboard,
+  Plus,
+  List,
+  ShoppingBag,
   LogOut,
   Menu,
-  X
+  X,
 } from 'lucide-react';
-import { useState } from 'react';
 
 interface AdminSidebarProps {
   onLogout: () => void;
 }
 
+const NAV_ITEMS = [
+  { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/admin-products', label: 'Add product', icon: Plus },
+  { href: '/admin-products/list', label: 'All products', icon: List },
+  { href: '/admin-orders', label: 'Orders', icon: ShoppingBag },
+];
+
 export const AdminSidebar = ({ onLogout }: AdminSidebarProps) => {
   const pathname = usePathname();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
-  const navItems = [
-    { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { href: '/admin-products', label: 'Add Product', icon: Plus },
-    { href: '/admin-products/list', label: 'All Products', icon: List },
-    { href: '/admin-orders', label: 'Orders', icon: ShoppingBag },
-    { href: '/admin/categories', label: 'Categories', icon: Package },
-    { href: '/admin/customers', label: 'Customers', icon: Users },
-    { href: '/admin/settings', label: 'Settings', icon: Settings },
-  ];
+  useEffect(() => {
+    if (!isMobileOpen) return;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isMobileOpen]);
 
-  const isActive = (path: string) => {
-    return pathname === path || pathname?.startsWith(path + '/');
-  };
+  const isActive = (path: string) =>
+    pathname === path || pathname?.startsWith(path + '/');
 
   return (
     <>
-      {/* Mobile Toggle */}
+      {/* Mobile toggle */}
       <button
-        onClick={() => setIsMobileOpen(!isMobileOpen)}
-        className="lg:hidden fixed top-20 left-4 z-50 p-2 bg-white rounded-xl shadow-md border border-gray-200"
+        type="button"
+        onClick={() => setIsMobileOpen((v) => !v)}
+        aria-label={isMobileOpen ? 'Close navigation' : 'Open navigation'}
+        aria-expanded={isMobileOpen}
+        className="lg:hidden fixed top-5 left-4 z-50 p-2 bg-surface rounded-lg border border-border shadow-soft"
       >
-        {isMobileOpen ? <X size={20} /> : <Menu size={20} />}
+        {isMobileOpen ? <X size={18} /> : <Menu size={18} />}
       </button>
 
+      {/* Mobile backdrop */}
+      {isMobileOpen && (
+        <div
+          className="lg:hidden fixed inset-0 bg-ink-900/40 z-30"
+          onClick={() => setIsMobileOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       {/* Sidebar */}
-      <aside className={`fixed top-0 left-0 h-full w-64 bg-white border-r border-gray-200 z-40 transition-transform duration-300 pt-20 ${
-        isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
-      }`}>
-        <nav className="p-4 space-y-1">
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setIsMobileOpen(false)}
-              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-colors ${
-                isActive(item.href)
-                  ? 'bg-rose-50 text-rose-500'
-                  : 'text-gray-600 hover:bg-gray-50'
-              }`}
-            >
-              <item.icon size={18} />
-              <span className="font-medium">{item.label}</span>
+      <aside
+        className={`fixed top-0 left-0 h-full w-64 bg-surface border-r border-border z-40 transition-transform duration-200 ${
+          isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+        }`}
+      >
+        <div className="flex flex-col h-full">
+          {/* Brand */}
+          <div className="px-5 py-5 border-b border-border">
+            <Link href="/admin/dashboard" className="flex items-baseline gap-1.5">
+              <span className="text-base font-semibold text-ink-900">Tayo&apos;s</span>
+              <span className="text-base font-semibold text-brand-600">Store</span>
             </Link>
-          ))}
-          
-          <div className="border-t border-gray-200 mt-4 pt-4">
+            <p className="text-xs text-ink-500 mt-0.5">Admin</p>
+          </div>
+
+          {/* Nav */}
+          <nav className="flex-1 p-3" aria-label="Admin navigation">
+            <ul className="space-y-0.5">
+              {NAV_ITEMS.map((item) => {
+                const active = isActive(item.href);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      onClick={() => setIsMobileOpen(false)}
+                      aria-current={active ? 'page' : undefined}
+                      className={`flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg transition-colors ${
+                        active
+                          ? 'bg-brand-50 text-brand-700 font-medium'
+                          : 'text-ink-600 hover:bg-ink-50 hover:text-ink-900'
+                      }`}
+                    >
+                      <item.icon size={16} />
+                      <span>{item.label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+
+          {/* Logout */}
+          <div className="p-3 border-t border-border">
             <button
+              type="button"
               onClick={onLogout}
-              className="flex items-center gap-3 px-4 py-3 w-full rounded-xl text-red-500 hover:bg-red-50 transition-colors"
+              className="flex items-center gap-3 w-full px-3 py-2.5 text-sm rounded-lg text-ink-600 hover:bg-red-50 hover:text-red-600 transition-colors"
             >
-              <LogOut size={18} />
-              <span className="font-medium">Logout</span>
+              <LogOut size={16} />
+              <span>Sign out</span>
             </button>
           </div>
-        </nav>
+        </div>
       </aside>
     </>
   );

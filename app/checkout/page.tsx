@@ -3,11 +3,10 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCart } from '@/app/providers/CartProvider';
-import { db } from '@/app/lib/firebase';
-import { collection, addDoc, Timestamp } from 'firebase/firestore';
+import { saveOrder } from '@/app/services/orderService';
 import { Header } from '@/app/components/Header';
 import { Footer } from '@/app/components/Footer';
-import { User, Phone, MapPin, Mail, ArrowLeft, CheckCircle, Package, Truck, Clock } from 'lucide-react';
+import { User, Phone, MapPin, Mail, ArrowLeft, CheckCircle } from 'lucide-react';
 import Link from 'next/link';
 
 declare global {
@@ -23,13 +22,12 @@ export default function CheckoutPage() {
     name: '',
     phone: '',
     email: '',
-    address: ''
+    address: '',
   });
   const [notes, setNotes] = useState('');
   const [loading, setLoading] = useState(false);
   const [paymentSuccess, setPaymentSuccess] = useState(false);
   const [orderNumber, setOrderNumber] = useState('');
-  const [orderId, setOrderId] = useState('');
   const [error, setError] = useState('');
   const [paymentReference, setPaymentReference] = useState('');
 
@@ -40,88 +38,97 @@ export default function CheckoutPage() {
   }, [items, router, paymentSuccess]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
-  };
-
-  const saveOrderToFirebase = async (orderData: any) => {
-    try {
-      const docRef = await addDoc(collection(db, 'orders'), {
-        ...orderData,
-        createdAt: Timestamp.now()
-      });
-      return { success: true, id: docRef.id };
-    } catch (error: any) {
-      return { success: false, error: error.message };
-    }
+    setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
   const handlePaymentSuccess = async (response: any) => {
-    console.log('Payment successful:', response);
-    
-    const orderNum = `DUN-${Date.now().toString().slice(-4)}`;
+    const orderNum = `TAY-${Date.now().toString().slice(-4)}`;
     setOrderNumber(orderNum);
     setPaymentReference(response.reference || 'N/A');
-    
+
     const orderData = {
       orderNumber: orderNum,
       customer: {
         name: formData.name,
         phone: formData.phone,
         email: formData.email,
-        address: formData.address
+        address: formData.address,
       },
-      items: items.map(item => ({
+      items: items.map((item) => ({
         name: item.name,
         size: item.size,
         quantity: item.quantity,
         price: item.price,
-        emoji: item.emoji || '👗'
+        image: item.image,
       })),
-      total: total,
+      total,
       paymentReference: response.reference || 'N/A',
       status: 'pending' as const,
-      notes: notes || ''
+      notes: notes || '',
     };
 
     try {
-      console.log('Saving order to Firestore...');
-      const result = await saveOrderToFirebase(orderData);
-      console.log('Save result:', result);
-      
+      const result = await saveOrder(orderData);
       if (result.success) {
-        localStorage.setItem('lastOrder', JSON.stringify({
-          orderNumber: orderNum,
-          orderId: result.id,
-          customerName: formData.name,
-          total: total,
-          timestamp: new Date().toISOString()
-        }));
-        
-        setOrderId(result.id || '');
+        localStorage.setItem(
+          'lastOrder',
+          JSON.stringify({
+            orderNumber: orderNum,
+            orderId: result.id,
+            customerName: formData.name,
+            total,
+            timestamp: new Date().toISOString(),
+          })
+        );
         setPaymentSuccess(true);
         clearCart();
-        setLoading(false);
       } else {
-        console.error('Failed to save order:', result.error);
-        setError(`Payment successful but order could not be saved: ${result.error || 'Unknown error'}`);
-        setLoading(false);
+        setError(`Payment received, but the order could not be saved. Please contact support.`);
       }
     } catch (err: any) {
-      console.error('Error saving order:', err);
-      setError(`Error saving order: ${err.message || 'Unknown error'}`);
-      setLoading(false);
+      setError(`Payment received, but the order could not be saved. Please contact support.`);
     }
+    setLoading(false);
+  };
+
+  const openPaystack = () => {
+    const publicKey = process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY;
+    if (!publicKey) {
+      setError('Payment is not configured. Please contact support.');
+      setLoading(false);
+      return;
+    }
+
+    const handler = window.PaystackPop.setup({
+      key: publicKey,
+      email: formData.email,
+      amount: Math.round(total * 100),
+      currency: 'NGN',
+      ref: `TAY-${Date.now()}`,
+      metadata: {
+        custom_fields: [
+          { display_name: 'Customer Name', variable_name: 'customer_name', value: formData.name },
+          { display_name: 'Phone', variable_name: 'phone', value: formData.phone },
+          { display_name: 'Address', variable_name: 'address', value: formData.address },
+        ],
+      },
+      callback: (response: any) => {
+        setLoading(false);
+        handlePaymentSuccess(response);
+      },
+      onClose: () => {
+        setLoading(false);
+      },
+    });
+
+    handler.openIframe();
   };
 
   const handlePaystackPayment = () => {
     if (!formData.name || !formData.phone || !formData.email || !formData.address) {
-      setError('Please fill in all fields');
+      setError('Please fill in all fields.');
       return;
     }
-    
     setError('');
     setLoading(true);
 
@@ -133,176 +140,107 @@ export default function CheckoutPage() {
     const script = document.createElement('script');
     script.src = 'https://js.paystack.co/v1/inline.js';
     script.async = true;
-    
-    script.onload = () => {
-      console.log('Paystack script loaded');
-      openPaystack();
-    };
-    
+    script.onload = () => openPaystack();
     script.onerror = () => {
-      setError('Failed to load payment gateway. Please try again.');
+      setError('Could not load the payment gateway. Please try again.');
       setLoading(false);
     };
-    
     document.body.appendChild(script);
   };
 
-  const openPaystack = () => {
-    try {
-      const publicKey = process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY;
-      
-      if (!publicKey || publicKey === '') {
-        setError('Payment configuration error. Please contact support.');
-        setLoading(false);
-        return;
-      }
-
-      console.log('Opening Paystack');
-
-      const handler = window.PaystackPop.setup({
-        key: publicKey,
-        email: formData.email,
-        amount: total * 100,
-        currency: 'NGN',
-        ref: `DUN-${Date.now()}`,
-        metadata: {
-          custom_fields: [
-            {
-              display_name: "Customer Name",
-              variable_name: "customer_name",
-              value: formData.name
-            },
-            {
-              display_name: "Phone",
-              variable_name: "phone",
-              value: formData.phone
-            },
-            {
-              display_name: "Address",
-              variable_name: "address",
-              value: formData.address
-            }
-          ]
-        },
-        callback: function(response: any) {
-          console.log('Paystack callback received:', response);
-          setLoading(false);
-          handlePaymentSuccess(response);
-        },
-        onClose: function() {
-          console.log('Paystack modal closed');
-          setLoading(false);
-        }
-      });
-
-      handler.openIframe();
-    } catch (err) {
-      console.error('Paystack error:', err);
-      setError('Payment failed. Please try again.');
-      setLoading(false);
-    }
-  };
-
-  // 🎉 SUCCESS PAGE
+  // Success
   if (paymentSuccess) {
     return (
       <>
         <Header />
-        <main className="pt-24 pb-20 min-h-screen bg-gradient-to-b from-rose-50 to-white">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6">
-            <div className="bg-white rounded-3xl p-8 sm:p-12 shadow-2xl border border-rose-100">
+        <main className="pt-24 pb-20 min-h-screen bg-canvas">
+          <div className="container-page max-w-3xl">
+            <div className="bg-surface rounded-xl border border-border p-6 sm:p-10 shadow-soft">
               <div className="text-center mb-8">
-                <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <CheckCircle size={40} className="text-green-500" />
+                <div className="w-14 h-14 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <CheckCircle size={28} className="text-emerald-600" />
                 </div>
-                <h1 className="text-3xl font-bold text-gray-800">Payment Successful! 🎉</h1>
-                <p className="text-gray-500 mt-2">Thank you for your order</p>
+                <h1 className="text-2xl sm:text-3xl font-semibold text-ink-900">
+                  Order confirmed
+                </h1>
+                <p className="text-ink-500 mt-1.5">Thank you for your purchase.</p>
               </div>
 
-              <div className="bg-rose-50 rounded-2xl p-6 mb-6">
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div>
-                    <p className="text-sm text-gray-500">Order Number</p>
-                    <p className="text-2xl font-bold text-rose-500">{orderNumber}</p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-gray-500">Payment Reference</p>
-                    <p className="text-sm font-mono text-gray-700">{paymentReference}</p>
-                  </div>
+              <dl className="bg-ink-50 rounded-lg p-4 mb-6 grid sm:grid-cols-2 gap-4">
+                <div>
+                  <dt className="text-xs uppercase tracking-wide text-ink-500">Order number</dt>
+                  <dd className="text-lg font-semibold text-ink-900 mt-0.5">{orderNumber}</dd>
                 </div>
-              </div>
-
-              <div className="bg-blue-50 rounded-2xl p-4 mb-6 border border-blue-200">
-                <p className="text-sm text-gray-700 mb-2 font-medium">📌 Save this link to track your order:</p>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <input
-                    type="text"
-                    value={`${typeof window !== 'undefined' ? window.location.origin : ''}/order/${orderNumber}`}
-                    readOnly
-                    className="flex-1 px-4 py-2 bg-white rounded-xl border border-gray-300 text-gray-700 text-sm min-w-[200px]"
-                  />
-                  <button
-                    onClick={() => {
-                      navigator.clipboard.writeText(`${window.location.origin}/order/${orderNumber}`);
-                      alert('✅ Link copied to clipboard!');
-                    }}
-                    className="px-4 py-2 bg-rose-500 text-white rounded-xl hover:bg-rose-600 transition-colors text-sm font-medium"
-                  >
-                    Copy Link
-                  </button>
+                <div>
+                  <dt className="text-xs uppercase tracking-wide text-ink-500">Payment reference</dt>
+                  <dd className="text-sm font-mono text-ink-700 mt-1 break-all">
+                    {paymentReference}
+                  </dd>
                 </div>
-              </div>
+              </dl>
 
-              <div className="border-t border-rose-100 pt-6 mb-6">
-                <h3 className="font-semibold text-gray-700 mb-3">Order Items</h3>
-                <div className="space-y-2">
+              <div className="border border-border rounded-lg p-4 mb-6">
+                <h3 className="text-sm font-semibold text-ink-900 mb-3">Items</h3>
+                <ul className="divide-y divide-border">
                   {items.map((item) => (
-                    <div key={item.id} className="flex justify-between text-sm py-1 border-b border-rose-50">
-                      <span className="text-gray-700">{item.emoji || '👗'} {item.name} ({item.size}) ×{item.quantity}</span>
-                      <span className="font-medium text-gray-700">₦{(item.price * item.quantity).toLocaleString()}</span>
-                    </div>
+                    <li key={item.id} className="flex items-center gap-3 py-2.5">
+                      <div className="w-10 h-10 rounded-md overflow-hidden bg-ink-100 flex-shrink-0">
+                        <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-ink-900 truncate">{item.name}</p>
+                        <p className="text-xs text-ink-500">
+                          Size {item.size} · Qty {item.quantity}
+                        </p>
+                      </div>
+                      <span className="text-sm font-medium text-ink-900 tabular-nums">
+                        ₦{(item.price * item.quantity).toLocaleString()}
+                      </span>
+                    </li>
                   ))}
-                </div>
-                <div className="flex justify-between font-bold text-lg pt-3 border-t border-rose-100 mt-3">
-                  <span className="text-gray-800">Total</span>
-                  <span className="text-rose-500">₦{total.toLocaleString()}</span>
+                </ul>
+                <div className="flex justify-between items-center border-t border-border mt-3 pt-3">
+                  <span className="text-sm font-medium text-ink-700">Total</span>
+                  <span className="text-lg font-semibold text-ink-900 tabular-nums">
+                    ₦{total.toLocaleString()}
+                  </span>
                 </div>
               </div>
 
-              <div className="bg-gray-50 rounded-2xl p-4 mb-6">
-                <h3 className="font-semibold text-gray-700 mb-2">Delivery Details</h3>
-                <div className="grid md:grid-cols-2 gap-2 text-sm">
-                  <p className="text-gray-700"><span className="text-gray-500">Name:</span> {formData.name}</p>
-                  <p className="text-gray-700"><span className="text-gray-500">Phone:</span> {formData.phone}</p>
-                  <p className="md:col-span-2 text-gray-700"><span className="text-gray-500">Address:</span> {formData.address}</p>
+              <div className="bg-ink-50 rounded-lg p-4 mb-6 text-sm">
+                <h3 className="font-semibold text-ink-900 mb-2">Delivery details</h3>
+                <dl className="grid sm:grid-cols-2 gap-2 text-ink-700">
+                  <div><dt className="inline text-ink-500">Name: </dt><dd className="inline">{formData.name}</dd></div>
+                  <div><dt className="inline text-ink-500">Phone: </dt><dd className="inline">{formData.phone}</dd></div>
+                  <div className="sm:col-span-2"><dt className="inline text-ink-500">Address: </dt><dd className="inline">{formData.address}</dd></div>
                   {notes && (
-                    <p className="md:col-span-2 text-gray-700"><span className="text-gray-500">Notes:</span> {notes}</p>
+                    <div className="sm:col-span-2"><dt className="inline text-ink-500">Notes: </dt><dd className="inline">{notes}</dd></div>
                   )}
-                </div>
+                </dl>
               </div>
 
               <div className="flex flex-col sm:flex-row gap-3">
                 <Link
                   href={`/order/${orderNumber}`}
-                  className="flex-1 py-3 bg-rose-500 text-white font-semibold rounded-xl hover:bg-rose-600 transition-colors text-center"
+                  className="flex-1 py-3 text-center text-sm font-medium rounded-lg bg-brand-600 text-white hover:bg-brand-700 transition-colors"
                 >
-                  🔍 Track Order
+                  Track order
                 </Link>
                 <a
                   href={`https://wa.me/2348163126734?text=${encodeURIComponent(
-                    `Hi, I just placed order #${orderNumber}. My name is ${formData.name}. Please confirm my order.`
+                    `Hi, I just placed order #${orderNumber}. My name is ${formData.name}.`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 py-3 bg-green-500 text-white font-semibold rounded-xl hover:bg-green-600 transition-colors text-center"
+                  className="flex-1 py-3 text-center text-sm font-medium rounded-lg border border-border text-ink-700 hover:bg-ink-50 transition-colors"
                 >
-                  💬 Contact Us
+                  Contact on WhatsApp
                 </a>
                 <Link
                   href="/"
-                  className="flex-1 py-3 bg-gray-100 text-gray-700 font-semibold rounded-xl hover:bg-gray-200 transition-colors text-center"
+                  className="flex-1 py-3 text-center text-sm font-medium rounded-lg border border-border text-ink-700 hover:bg-ink-50 transition-colors"
                 >
-                  🏠 Home
+                  Back to home
                 </Link>
               </div>
             </div>
@@ -313,131 +251,145 @@ export default function CheckoutPage() {
     );
   }
 
-  // Checkout Form
+  // Form
   return (
     <>
       <Header />
-      <main className="pt-24 pb-20 min-h-screen bg-gradient-to-b from-rose-50 to-white">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6">
-          <Link href="/" className="inline-flex items-center gap-2 text-rose-500 hover:text-rose-600 transition-colors mb-6">
-            <ArrowLeft size={20} />
-            Back to Menu
+      <main className="pt-24 pb-20 min-h-screen bg-canvas">
+        <div className="container-page max-w-5xl">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-sm text-ink-600 hover:text-ink-900 transition-colors mb-6"
+          >
+            <ArrowLeft size={16} />
+            Continue shopping
           </Link>
-          
-          <div className="grid md:grid-cols-3 gap-6">
-            {/* Order Summary */}
-            <div className="md:col-span-1">
-              <div className="bg-white rounded-3xl p-6 shadow-md border border-rose-100 sticky top-24">
-                <h3 className="font-bold text-gray-800 mb-4">Order Summary</h3>
-                <div className="space-y-2 max-h-60 overflow-y-auto">
+
+          <div className="grid md:grid-cols-5 gap-6">
+            {/* Summary */}
+            <aside className="md:col-span-2 md:order-2">
+              <div className="bg-surface rounded-xl border border-border p-5 sticky top-24">
+                <h2 className="text-base font-semibold text-ink-900 mb-4">Order summary</h2>
+                <ul className="divide-y divide-border max-h-72 overflow-y-auto">
                   {items.map((item) => (
-                    <div key={item.id} className="flex justify-between text-sm py-1 border-b border-rose-50">
-                      <span className="text-gray-700">{item.emoji || '👗'} {item.name} ×{item.quantity}</span>
-                      <span className="font-medium text-gray-700">₦{(item.price * item.quantity).toLocaleString()}</span>
-                    </div>
+                    <li key={item.id} className="flex items-center gap-3 py-2.5">
+                      <div className="w-12 h-12 rounded-md overflow-hidden bg-ink-100 flex-shrink-0">
+                        <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-ink-900 truncate">{item.name}</p>
+                        <p className="text-xs text-ink-500">
+                          {item.size} · ×{item.quantity}
+                        </p>
+                      </div>
+                      <span className="text-sm font-medium text-ink-900 tabular-nums">
+                        ₦{(item.price * item.quantity).toLocaleString()}
+                      </span>
+                    </li>
                   ))}
-                </div>
-                <div className="border-t border-rose-100 mt-3 pt-3">
-                  <div className="flex justify-between font-bold text-lg">
-                    <span className="text-gray-800">Total</span>
-                    <span className="text-rose-500">₦{total.toLocaleString()}</span>
-                  </div>
+                </ul>
+                <div className="border-t border-border mt-3 pt-3 flex justify-between items-center">
+                  <span className="text-sm font-medium text-ink-700">Total</span>
+                  <span className="text-lg font-semibold text-ink-900 tabular-nums">
+                    ₦{total.toLocaleString()}
+                  </span>
                 </div>
               </div>
-            </div>
-            
-            {/* Checkout Form */}
-            <div className="md:col-span-2">
-              <div className="bg-white rounded-3xl p-6 shadow-md border border-rose-100">
-                <h2 className="text-2xl font-bold text-gray-800 mb-6">Checkout</h2>
-                
-                <div className="space-y-4">
-                  {error && (
-                    <div className="bg-red-50 text-red-600 text-sm p-3 rounded-xl">
-                      ❌ {error}
-                    </div>
-                  )}
+            </aside>
 
+            {/* Form */}
+            <section className="md:col-span-3 md:order-1">
+              <div className="bg-surface rounded-xl border border-border p-5 sm:p-6">
+                <h2 className="text-xl font-semibold text-ink-900 mb-1">Checkout</h2>
+                <p className="text-sm text-ink-500 mb-6">Enter your delivery details to continue.</p>
+
+                {error && (
+                  <div className="bg-red-50 border border-red-200 text-red-700 text-sm p-3 rounded-lg mb-4">
+                    {error}
+                  </div>
+                )}
+
+                <div className="space-y-3">
                   <div className="relative">
-                    <User size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <User size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" />
                     <input
                       type="text"
                       name="name"
-                      placeholder="Full name *"
+                      placeholder="Full name"
+                      aria-label="Full name"
                       value={formData.name}
                       onChange={handleInputChange}
-                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-300 focus:border-rose-400 focus:outline-none transition-colors text-gray-700 placeholder-gray-500"
+                      className="w-full pl-9 pr-3 py-2.5 text-sm rounded-lg border border-border focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition-colors text-ink-800 placeholder-ink-400"
                       required
                     />
                   </div>
-                  
+
                   <div className="relative">
-                    <Phone size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <Phone size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" />
                     <input
                       type="tel"
                       name="phone"
-                      placeholder="Phone number *"
+                      placeholder="Phone number"
+                      aria-label="Phone number"
                       value={formData.phone}
                       onChange={handleInputChange}
-                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-300 focus:border-rose-400 focus:outline-none transition-colors text-gray-700 placeholder-gray-500"
+                      className="w-full pl-9 pr-3 py-2.5 text-sm rounded-lg border border-border focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition-colors text-ink-800 placeholder-ink-400"
                       required
                     />
                   </div>
-                  
+
                   <div className="relative">
-                    <Mail size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" />
                     <input
                       type="email"
                       name="email"
-                      placeholder="Email address *"
+                      placeholder="Email address"
+                      aria-label="Email address"
                       value={formData.email}
                       onChange={handleInputChange}
-                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-300 focus:border-rose-400 focus:outline-none transition-colors text-gray-700 placeholder-gray-500"
+                      className="w-full pl-9 pr-3 py-2.5 text-sm rounded-lg border border-border focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition-colors text-ink-800 placeholder-ink-400"
                       required
                     />
                   </div>
-                  
+
                   <div className="relative">
-                    <MapPin size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <MapPin size={16} className="absolute left-3 top-3 text-ink-400" />
                     <input
                       type="text"
                       name="address"
-                      placeholder="Delivery address *"
+                      placeholder="Delivery address"
+                      aria-label="Delivery address"
                       value={formData.address}
                       onChange={handleInputChange}
-                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-300 focus:border-rose-400 focus:outline-none transition-colors text-gray-700 placeholder-gray-500"
+                      className="w-full pl-9 pr-3 py-2.5 text-sm rounded-lg border border-border focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition-colors text-ink-800 placeholder-ink-400"
                       required
                     />
                   </div>
 
-                  <div className="relative">
-                    <textarea
-                      name="notes"
-                      placeholder="📝 Special instructions or delivery notes (optional)"
-                      value={notes}
-                      onChange={(e) => setNotes(e.target.value)}
-                      rows={2}
-                      className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-rose-400 focus:outline-none transition-colors text-gray-700 placeholder-gray-500 resize-none"
-                    />
-                  </div>
+                  <textarea
+                    name="notes"
+                    placeholder="Delivery notes (optional)"
+                    aria-label="Delivery notes"
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    rows={2}
+                    className="w-full px-3 py-2.5 text-sm rounded-lg border border-border focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition-colors text-ink-800 placeholder-ink-400 resize-none"
+                  />
 
                   <button
+                    type="button"
                     onClick={handlePaystackPayment}
                     disabled={!formData.name || !formData.phone || !formData.email || !formData.address || loading}
-                    className="w-full py-4 bg-gradient-to-r from-rose-400 to-pink-500 text-white font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full py-3 mt-2 text-sm font-medium rounded-lg bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   >
-                    {loading ? (
-                      <span className="flex items-center justify-center gap-2">
-                        <span className="animate-spin">⏳</span>
-                        Processing...
-                      </span>
-                    ) : (
-                      `Pay ₦${total.toLocaleString()} with Paystack`
-                    )}
+                    {loading ? 'Processing…' : `Pay ₦${total.toLocaleString()}`}
                   </button>
+                  <p className="text-xs text-ink-500 text-center pt-1">
+                    Payments are processed securely by Paystack.
+                  </p>
                 </div>
               </div>
-            </div>
+            </section>
           </div>
         </div>
       </main>

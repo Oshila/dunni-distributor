@@ -3,68 +3,70 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { db } from '@/app/lib/firebase';
 import { collection, getDocs } from 'firebase/firestore';
+import { db } from '@/app/lib/firebase';
 import { Header } from '@/app/components/Header';
 import { Footer } from '@/app/components/Footer';
-import { CheckCircle, Package, Truck, Clock, XCircle, ArrowLeft } from 'lucide-react';
+import { CheckCircle, Package, Truck, Clock, XCircle, ArrowLeft, SearchX } from 'lucide-react';
 
-const statusSteps = [
-  { id: 'pending', label: 'Order Placed', icon: Clock, color: 'text-yellow-500' },
-  { id: 'processing', label: 'Processing', icon: Package, color: 'text-blue-500' },
-  { id: 'completed', label: 'Completed', icon: CheckCircle, color: 'text-green-500' },
-  { id: 'cancelled', label: 'Cancelled', icon: XCircle, color: 'text-red-500' }
-];
+type Status = 'pending' | 'processing' | 'completed' | 'cancelled';
+
+const STATUS_ORDER: Status[] = ['pending', 'processing', 'completed'];
+
+const STATUS_META: Record<Status, { label: string; icon: any; tone: string }> = {
+  pending: { label: 'Order placed', icon: Clock, tone: 'text-amber-600 bg-amber-50 border-amber-200' },
+  processing: { label: 'Processing', icon: Package, tone: 'text-blue-600 bg-blue-50 border-blue-200' },
+  completed: { label: 'Completed', icon: CheckCircle, tone: 'text-emerald-600 bg-emerald-50 border-emerald-200' },
+  cancelled: { label: 'Cancelled', icon: XCircle, tone: 'text-red-600 bg-red-50 border-red-200' },
+};
 
 export default function OrderTrackingPage() {
   const params = useParams();
-  const orderNumber = params.id as string;
+  const orderNumber = String(params.id || '');
   const [order, setOrder] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
 
   useEffect(() => {
+    let cancelled = false;
     const fetchOrder = async () => {
       try {
-        console.log('Searching for order:', orderNumber);
-        
-        const q = collection(db, 'orders');
-        const querySnapshot = await getDocs(q);
-        let foundOrder = null;
-        
-        querySnapshot.forEach((doc) => {
-          const data = doc.data();
-          if (data.orderNumber && data.orderNumber.toLowerCase() === orderNumber.toLowerCase()) {
-            foundOrder = { id: doc.id, ...data };
+        const snapshot = await getDocs(collection(db, 'orders'));
+        let found: any = null;
+        snapshot.forEach((d) => {
+          const data = d.data();
+          if (
+            data.orderNumber &&
+            String(data.orderNumber).toLowerCase() === orderNumber.toLowerCase()
+          ) {
+            found = { id: d.id, ...data };
           }
         });
-        
-        if (foundOrder) {
-          console.log('Order found:', foundOrder);
-          setOrder(foundOrder);
-        } else {
-          setError('Order not found');
-        }
-      } catch (err) {
-        console.error('Error fetching order:', err);
-        setError('Failed to load order');
+        if (!cancelled) setOrder(found);
+      } catch {
+        if (!cancelled) setOrder(null);
+      } finally {
+        if (!cancelled) setLoading(false);
       }
-      setLoading(false);
     };
-
-    if (orderNumber) {
-      fetchOrder();
-    }
+    if (orderNumber) fetchOrder();
+    else setLoading(false);
+    return () => {
+      cancelled = true;
+    };
   }, [orderNumber]);
 
   if (loading) {
     return (
       <>
         <Header />
-        <main className="pt-24 pb-20 min-h-screen bg-gradient-to-b from-pink-50 to-white flex items-center justify-center">
-          <div className="text-center">
-            <div className="animate-spin text-4xl mb-4">⏳</div>
-            <p className="text-gray-700">Loading order...</p>
+        <main className="pt-24 pb-20 min-h-screen bg-canvas">
+          <div className="container-page max-w-3xl">
+            <div className="bg-surface rounded-xl border border-border p-8 animate-pulse space-y-4">
+              <div className="h-6 bg-ink-100 rounded w-1/2" />
+              <div className="h-4 bg-ink-100 rounded w-1/3" />
+              <div className="h-24 bg-ink-100 rounded" />
+              <div className="h-16 bg-ink-100 rounded" />
+            </div>
           </div>
         </main>
         <Footer />
@@ -72,17 +74,24 @@ export default function OrderTrackingPage() {
     );
   }
 
-  if (error || !order) {
+  if (!order) {
     return (
       <>
         <Header />
-        <main className="pt-24 pb-20 min-h-screen bg-gradient-to-b from-pink-50 to-white flex items-center justify-center">
-          <div className="text-center">
-            <div className="text-6xl mb-4">🔍</div>
-            <h2 className="text-2xl font-bold text-gray-800">Order Not Found</h2>
-            <p className="text-gray-600 mt-2">Please check your order number</p>
-            <Link href="/" className="inline-block mt-4 text-pink-500 hover:text-pink-600 transition-colors font-medium">
-              Back to Home
+        <main className="pt-24 pb-20 min-h-screen bg-canvas">
+          <div className="container-page max-w-md text-center py-16">
+            <div className="w-14 h-14 rounded-full bg-ink-100 flex items-center justify-center mx-auto mb-4">
+              <SearchX size={24} className="text-ink-400" />
+            </div>
+            <h1 className="text-xl font-semibold text-ink-900">Order not found</h1>
+            <p className="mt-1.5 text-ink-500">
+              We couldn&apos;t find an order matching <span className="font-mono">{orderNumber}</span>.
+            </p>
+            <Link
+              href="/my-orders"
+              className="mt-6 inline-flex items-center px-4 py-2.5 text-sm font-medium rounded-lg bg-brand-600 text-white hover:bg-brand-700 transition-colors"
+            >
+              Search your orders
             </Link>
           </div>
         </main>
@@ -91,114 +100,174 @@ export default function OrderTrackingPage() {
     );
   }
 
-  const currentStatusIndex = statusSteps.findIndex(s => s.id === order.status);
+  const status: Status = (order.status as Status) || 'pending';
+  const isCancelled = status === 'cancelled';
+  const currentIndex = isCancelled ? -1 : STATUS_ORDER.indexOf(status);
+  const steps = STATUS_ORDER.map((s) => STATUS_META[s]);
 
   return (
     <>
       <Header />
-      <main className="pt-24 pb-20 min-h-screen bg-gradient-to-b from-pink-50 to-white">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6">
-          <Link href="/" className="inline-flex items-center gap-2 text-pink-500 hover:text-pink-600 transition-colors mb-6 font-medium">
-            <ArrowLeft size={20} />
-            Back to Home
+      <main className="pt-24 pb-20 min-h-screen bg-canvas">
+        <div className="container-page max-w-3xl">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-sm text-ink-600 hover:text-ink-900 transition-colors mb-6"
+          >
+            <ArrowLeft size={16} />
+            Back to home
           </Link>
-          
-          <div className="bg-white rounded-3xl p-8 shadow-md border border-pink-100">
-            <div className="text-center mb-8">
-              <h1 className="text-3xl font-bold text-gray-800">Order Tracking</h1>
-              <p className="text-gray-600 font-medium">Order #{order.orderNumber}</p>
+
+          <div className="bg-surface rounded-xl border border-border shadow-soft">
+            {/* Header */}
+            <div className="p-6 sm:p-8 border-b border-border">
+              <p className="text-xs uppercase tracking-wide text-ink-500">Order</p>
+              <h1 className="mt-1 text-2xl sm:text-3xl font-semibold text-ink-900 tabular-nums">
+                {order.orderNumber}
+              </h1>
+              <p className="mt-1.5 text-sm text-ink-500">
+                {order.createdAt?.toDate?.()?.toLocaleString?.() || 'Date unavailable'}
+              </p>
             </div>
-            
-            {/* Status Timeline */}
-            <div className="relative mb-8">
-              <div className="absolute left-1/2 top-0 bottom-0 w-1 bg-gray-300 transform -translate-x-1/2" />
-              {statusSteps.map((step, index) => {
-                const isCompleted = index <= currentStatusIndex;
-                const isCurrent = index === currentStatusIndex;
-                const Icon = step.icon;
-                
-                return (
-                  <div key={step.id} className="relative flex items-center mb-8 last:mb-0">
-                    <div className="flex-1 text-right pr-8">
-                      <p className={`font-semibold ${isCompleted ? 'text-gray-800' : 'text-gray-400'}`}>
-                        {step.label}
-                      </p>
-                      {isCurrent && (
-                        <p className="text-xs text-pink-500 font-medium">Current Status</p>
-                      )}
-                    </div>
-                    <div className="relative z-10">
-                      <div className={`w-12 h-12 rounded-full flex items-center justify-center border-4 ${
-                        isCompleted
-                          ? 'border-pink-500 bg-pink-100'
-                          : 'border-gray-300 bg-white'
-                      }`}>
-                        <Icon size={20} className={isCompleted ? step.color : 'text-gray-400'} />
-                      </div>
-                    </div>
-                    <div className="flex-1 pl-8">
-                      <p className={`text-sm font-medium ${isCompleted ? 'text-gray-700' : 'text-gray-400'}`}>
-                        {isCompleted ? 'Completed' : 'Pending'}
-                      </p>
-                    </div>
+
+            {/* Status */}
+            <div className="p-6 sm:p-8 border-b border-border">
+              {isCancelled ? (
+                <div className={`rounded-lg border p-4 flex items-center gap-3 ${STATUS_META.cancelled.tone}`}>
+                  <XCircle size={20} />
+                  <div>
+                    <p className="text-sm font-medium">This order was cancelled</p>
+                    <p className="text-xs opacity-80 mt-0.5">
+                      Contact support if this was a mistake.
+                    </p>
                   </div>
-                );
-              })}
-            </div>
-            
-            {/* Order Details */}
-            <div className="border-t border-pink-100 pt-6">
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div>
-                  <p className="text-sm text-gray-500 font-medium">Customer</p>
-                  <p className="font-semibold text-gray-800">{order.customer?.name || 'N/A'}</p>
-                  <p className="text-sm text-gray-700">{order.customer?.phone || 'N/A'}</p>
                 </div>
-                <div>
-                  <p className="text-sm text-gray-500 font-medium">Delivery</p>
-                  <p className="font-semibold text-gray-800 capitalize">{order.delivery?.method || 'N/A'}</p>
-                  {order.delivery?.address && (
-                    <p className="text-sm text-gray-700">{order.delivery.address}</p>
-                  )}
-                </div>
-              </div>
-              
-              <div className="mt-4">
-                <p className="text-sm text-gray-500 font-medium mb-2">Items</p>
-                <div className="space-y-1 bg-gray-50 rounded-xl p-3">
-                  {order.items?.map((item: any, index: number) => (
-                    <div key={index} className="flex justify-between text-sm py-1 border-b border-gray-200 last:border-0">
-                      <span className="text-gray-700 font-medium">{item.emoji} {item.name} ({item.size}) ×{item.quantity}</span>
-                      <span className="font-semibold text-gray-800">₦{(item.price * item.quantity).toLocaleString()}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              
-              <div className="flex justify-between mt-4 pt-4 border-t border-pink-100">
-                <span className="font-bold text-gray-800">Total</span>
-                <span className="text-2xl font-bold text-pink-500">₦{order.total?.toLocaleString() || '0'}</span>
-              </div>
-              
-              {order.notes && (
-                <div className="mt-4 bg-pink-50 rounded-xl p-3">
-                  <p className="text-sm text-gray-500 font-medium">Notes</p>
-                  <p className="text-sm text-gray-700">{order.notes}</p>
-                </div>
+              ) : (
+                <>
+                  <ol className="grid grid-cols-3 gap-2">
+                    {steps.map((step, i) => {
+                      const done = i <= currentIndex;
+                      const isCurrent = i === currentIndex;
+                      const Icon = step.icon;
+                      return (
+                        <li key={i} className="flex flex-col items-center text-center">
+                          <div
+                            className={`w-10 h-10 rounded-full flex items-center justify-center border-2 ${
+                              done
+                                ? 'bg-brand-600 border-brand-600 text-white'
+                                : 'bg-surface border-ink-200 text-ink-300'
+                            } ${isCurrent ? 'ring-4 ring-brand-100' : ''}`}
+                          >
+                            <Icon size={18} />
+                          </div>
+                          <p
+                            className={`mt-2 text-xs sm:text-sm font-medium ${
+                              done ? 'text-ink-900' : 'text-ink-400'
+                            }`}
+                          >
+                            {step.label}
+                          </p>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                  <div className="mt-6 h-1 bg-ink-100 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-brand-600 transition-all"
+                      style={{ width: `${((currentIndex + 1) / steps.length) * 100}%` }}
+                    />
+                  </div>
+                </>
               )}
-              
-              <div className="mt-6 flex gap-3">
-                <a
-                  href={`https://wa.me/2348163126734?text=${encodeURIComponent(
-                    `Hi, I'm checking on my order #${order.orderNumber}`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 py-3 bg-gradient-to-r from-pink-400 to-rose-400 text-white font-semibold rounded-xl hover:shadow-lg transition-all text-center"
-                >
-                  Contact Support
-                </a>
+            </div>
+
+            {/* Items */}
+            <div className="p-6 sm:p-8 border-b border-border">
+              <h2 className="text-sm font-semibold text-ink-900 mb-3">Items</h2>
+              <ul className="divide-y divide-border">
+                {order.items?.map((item: any, i: number) => (
+                  <li key={i} className="flex items-center gap-3 py-3">
+                    <div className="w-12 h-12 rounded-md overflow-hidden bg-ink-100 flex-shrink-0">
+                      {item.image ? (
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                          }}
+                        />
+                      ) : null}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-ink-900 truncate">
+                        {item.name}
+                      </p>
+                      <p className="text-xs text-ink-500">
+                        Size {item.size} · Qty {item.quantity}
+                      </p>
+                    </div>
+                    <span className="text-sm font-medium text-ink-900 tabular-nums">
+                      ₦{(item.price * item.quantity).toLocaleString()}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <div className="flex items-center justify-between border-t border-border pt-4 mt-3">
+                <span className="text-sm font-medium text-ink-700">Total</span>
+                <span className="text-xl font-semibold text-ink-900 tabular-nums">
+                  ₦{(order.total || 0).toLocaleString()}
+                </span>
               </div>
+            </div>
+
+            {/* Details */}
+            <div className="p-6 sm:p-8 border-b border-border">
+              <dl className="grid sm:grid-cols-2 gap-x-6 gap-y-4 text-sm">
+                <div>
+                  <dt className="text-xs uppercase tracking-wide text-ink-500">Customer</dt>
+                  <dd className="mt-1 font-medium text-ink-900">{order.customer?.name || '—'}</dd>
+                  <dd className="text-ink-600">{order.customer?.phone || '—'}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs uppercase tracking-wide text-ink-500">Delivery address</dt>
+                  <dd className="mt-1 text-ink-800">{order.customer?.address || '—'}</dd>
+                </div>
+                {order.paymentReference && (
+                  <div className="sm:col-span-2">
+                    <dt className="text-xs uppercase tracking-wide text-ink-500">Payment reference</dt>
+                    <dd className="mt-1 font-mono text-xs text-ink-700 break-all">
+                      {order.paymentReference}
+                    </dd>
+                  </div>
+                )}
+                {order.notes && (
+                  <div className="sm:col-span-2">
+                    <dt className="text-xs uppercase tracking-wide text-ink-500">Notes</dt>
+                    <dd className="mt-1 text-ink-700">{order.notes}</dd>
+                  </div>
+                )}
+              </dl>
+            </div>
+
+            {/* Support */}
+            <div className="p-6 sm:p-8 flex flex-col sm:flex-row gap-3">
+              <a
+                href={`https://wa.me/2348163126734?text=${encodeURIComponent(
+                  `Hi, I'm checking on my order #${order.orderNumber}`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 py-3 text-center text-sm font-medium rounded-lg border border-border text-ink-700 hover:bg-ink-50 transition-colors"
+              >
+                Contact support on WhatsApp
+              </a>
+              <Link
+                href="/menu"
+                className="flex-1 py-3 text-center text-sm font-medium rounded-lg bg-brand-600 text-white hover:bg-brand-700 transition-colors"
+              >
+                Continue shopping
+              </Link>
             </div>
           </div>
         </div>

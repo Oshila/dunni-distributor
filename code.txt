@@ -1,0 +1,3447 @@
+===== C:\Users\Latitude 7400\Desktop\projects\dunni-distributor\app\layout.tsx 
+import type { Metadata } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
+import "./globals.css";
+import { CartProvider } from './providers/CartProvider';
+
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+export const metadata: Metadata = {
+  title: "Dunni the Distributor - Premium Fashion",
+  description: "Style that speaks for you. Premium fashion, bags, and accessories.",
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+      <body>
+        <CartProvider>
+          {children}
+        </CartProvider>
+      </body>
+    </html>
+  );
+}
+===== C:\Users\Latitude 7400\Desktop\projects\dunni-distributor\app\page.tsx 
+'use client';
+
+import { Header } from '@/app/components/Header';
+import { Footer } from '@/app/components/Footer';
+import { Hero } from '@/app/components/Hero';
+import { FeaturedProducts } from '@/app/components/FeaturedProducts';
+import { Newsletter } from '@/app/components/Newsletter';
+import { CartDrawer } from '@/app/components/CartDrawer';
+
+export default function Home() {
+  return (
+    <>
+      <Header />
+      <Hero />
+      <FeaturedProducts />
+      <Newsletter />
+      <Footer />
+      <CartDrawer />
+    </>
+  );
+}
+===== C:\Users\Latitude 7400\Desktop\projects\dunni-distributor\app\globals.css 
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+===== C:\Users\Latitude 7400\Desktop\projects\dunni-distributor\app\about\page.tsx 
+'use client';
+
+import { motion } from 'framer-motion';
+import { Heart, Award, Users, Leaf, Sparkles, ShoppingBag } from 'lucide-react';
+import { Header } from '@/app/components/Header';
+import { Footer } from '@/app/components/Footer';
+import { CartDrawer } from '@/app/components/CartDrawer';
+
+export default function AboutPage() {
+  const values = [
+    {
+      icon: Heart,
+      title: 'Made with Passion',
+      description: 'Every piece is carefully selected and curated with love for fashion and style.'
+    },
+    {
+      icon: Award,
+      title: 'Premium Quality',
+      description: 'We source only the finest materials and fabrics for our collections.'
+    },
+    {
+      icon: Users,
+      title: 'Community First',
+      description: 'We believe in empowering our community through affordable luxury fashion.'
+    },
+    {
+      icon: Leaf,
+      title: 'Sustainable Fashion',
+      description: 'We are committed to ethical sourcing and sustainable fashion practices.'
+    }
+  ];
+
+  return (
+    <>
+      <Header />
+      <main className="pt-24 pb-20">
+        {/* Hero */}
+        <section className="bg-gradient-to-br from-rose-50 via-white to-pink-50 py-16">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+            >
+              <span className="text-6xl mb-4 block">👗</span>
+              <h1 className="text-4xl sm:text-5xl font-bold text-gray-800">
+                Our <span className="text-gradient">Story</span>
+              </h1>
+              <p className="text-gray-600 text-lg mt-4 max-w-2xl mx-auto leading-relaxed">
+                Dunni the Distributor was born from a passion for fashion. 
+                We believe everyone deserves to look and feel their best with 
+                premium quality clothing and accessories.
+              </p>
+              <div className="flex items-center justify-center gap-4 mt-6 flex-wrap">
+                <span className="inline-flex items-center gap-2 bg-white/80 px-4 py-2 rounded-full shadow-sm">
+                  <Sparkles size={16} className="text-rose-500" />
+                  <span className="text-sm text-gray-700">Est. 2026</span>
+                </span>
+                <span className="inline-flex items-center gap-2 bg-white/80 px-4 py-2 rounded-full shadow-sm">
+                  <ShoppingBag size={16} className="text-rose-500" />
+                  <span className="text-sm text-gray-700">Premium Collections</span>
+                </span>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* Values */}
+        <section className="py-16 bg-white">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-center mb-12"
+            >
+              <span className="inline-block px-4 py-1.5 bg-rose-100 text-rose-500 text-sm font-semibold rounded-full mb-4">
+                Our Values
+              </span>
+              <h2 className="text-3xl font-bold text-gray-800">
+                What We <span className="text-gradient">Stand For</span>
+              </h2>
+            </motion.div>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {values.map((value, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.1 }}
+                  className="bg-rose-50/50 rounded-3xl p-6 text-center hover:shadow-soft transition-all border border-rose-100"
+                >
+                  <div className="w-16 h-16 bg-gradient-to-r from-rose-400 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <value.icon size={24} className="text-white" />
+                  </div>
+                  <h3 className="font-bold text-gray-800 mb-2">{value.title}</h3>
+                  <p className="text-sm text-gray-500 leading-relaxed">{value.description}</p>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Mission Section */}
+        <section className="py-16 bg-gradient-to-br from-rose-50 to-white">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="bg-white rounded-3xl p-8 shadow-soft border border-rose-100 text-center"
+            >
+              <h3 className="text-2xl font-bold text-gray-800 mb-4">Our Mission</h3>
+              <p className="text-gray-600 leading-relaxed max-w-2xl mx-auto">
+                To make premium fashion accessible to everyone by curating 
+                high-quality, stylish pieces that empower individuals to express 
+                their unique personality through what they wear.
+              </p>
+              <div className="flex items-center justify-center gap-2 mt-6">
+                <span className="text-2xl">✨</span>
+                <span className="text-sm font-medium text-gray-700">Style That Speaks For You</span>
+                <span className="text-2xl">✨</span>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+      </main>
+      <Footer />
+      <CartDrawer />
+    </>
+  );
+}.
+===== C:\Users\Latitude 7400\Desktop\projects\dunni-distributor\app\admin\page.tsx 
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+
+export default function AdminLogin() {
+  const router = useRouter();
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (password === 'admin123') {
+      localStorage.setItem('adminAuth', 'true');
+      router.push('/admin/dashboard');
+    } else {
+      setError('Invalid password. Please try again.');
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-rose-50 via-white to-pink-50 flex items-center justify-center p-4">
+      <div className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl border border-rose-100">
+        <div className="text-center mb-8">
+          <div className="w-20 h-20 bg-gradient-to-r from-rose-400 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+            <span className="text-4xl">👗</span>
+          </div>
+          <h1 className="text-2xl font-bold text-gray-800">Admin Login</h1>
+          <p className="text-gray-500 text-sm mt-1">Dunni the Distributor</p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <input
+            type="password"
+            placeholder="Enter admin password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-rose-400 focus:outline-none transition-colors text-gray-700 placeholder-gray-500"
+            required
+          />
+          
+          {error && (
+            <div className="bg-red-50 text-red-600 text-sm p-3 rounded-xl">
+              ❌ {error}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            className="w-full py-3.5 bg-gradient-to-r from-rose-400 to-pink-500 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all"
+          >
+            Login
+          </button>
+
+          <p className="text-xs text-gray-400 text-center mt-4">
+            Default password: <span className="font-mono bg-gray-100 px-2 py-1 rounded">admin123</span>
+          </p>
+        </form>
+      </div>
+    </div>
+  );
+}.
+===== C:\Users\Latitude 7400\Desktop\projects\dunni-distributor\app\admin\dashboard\page.tsx 
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { getProducts } from '@/app/services/productService';
+import { getOrders } from '@/app/services/orderService';
+import { AdminSidebar } from '@/app/components/admin/AdminSidebar';
+import { Package, ShoppingBag, Plus, Users, TrendingUp, ArrowRight } from 'lucide-react';
+
+export default function AdminDashboard() {
+  const router = useRouter();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState({
+    products: 0,
+    orders: 0,
+    revenue: 0,
+    pendingOrders: 0
+  });
+
+  useEffect(() => {
+    const auth = localStorage.getItem('adminAuth');
+    if (auth === 'true') {
+      setIsAuthenticated(true);
+      fetchStats();
+    } else {
+      router.push('/admin');
+    }
+  }, []);
+
+  const fetchStats = async () => {
+    setLoading(true);
+    try {
+      const products = await getProducts();
+      const orders = await getOrders();
+      
+      setStats({
+        products: products.success ? products.products.length : 0,
+        orders: orders.success ? orders.orders.length : 0,
+        revenue: orders.success ? orders.orders.reduce((sum, o) => sum + (o.total || 0), 0) : 0,
+        pendingOrders: orders.success ? orders.orders.filter((o: any) => o.status === 'pending').length : 0
+      });
+    } catch (error) {
+      console.error('Error fetching stats:', error);
+    }
+    setLoading(false);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('adminAuth');
+    router.push('/admin');
+  };
+
+  if (!isAuthenticated) {
+    return null;
+  }
+
+  // Quick action cards for dashboard
+  const quickActions = [
+    { 
+      title: 'Add Product', 
+      description: 'Add a new product to your store',
+      icon: Plus,
+      href: '/admin-products',
+      color: 'rose'
+    },
+    { 
+      title: 'View Orders', 
+      description: 'Manage and update orders',
+      icon: ShoppingBag,
+      href: '/admin-orders',
+      color: 'blue'
+    },
+    { 
+      title: 'All Products', 
+      description: 'View and manage your products',
+      icon: Package,
+      href: '/admin-products/list',
+      color: 'green'
+    },
+    { 
+      title: 'Categories', 
+      description: 'Manage product categories',
+      icon: Package,
+      href: '/admin/categories',
+      color: 'purple'
+    },
+  ];
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <AdminSidebar onLogout={handleLogout} />
+
+      {/* Main Content */}
+      <main className="lg:ml-64 p-6">
+        <div className="max-w-6xl mx-auto">
+          {/* Header */}
+          <div className="flex justify-between items-center mb-8">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-800">📊 Dashboard</h1>
+              <p className="text-gray-500">Welcome back, Admin</p>
+            </div>
+          </div>
+
+          {/* Stats */}
+          {!loading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+              <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                <div className="flex items-center gap-3">
+                  <div className="p-3 bg-rose-100 rounded-xl"><Package size={20} className="text-rose-500" /></div>
+                  <div>
+                    <p className="text-sm text-gray-500">Total Products</p>
+                    <p className="text-2xl font-bold text-gray-800">{stats.products}</p>
+                  </div>
+                </div>
+              </div>
+              <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                <div className="flex items-center gap-3">
+                  <div className="p-3 bg-blue-100 rounded-xl"><ShoppingBag size={20} className="text-blue-500" /></div>
+                  <div>
+                    <p className="text-sm text-gray-500">Total Orders</p>
+                    <p className="text-2xl font-bold text-gray-800">{stats.orders}</p>
+                  </div>
+                </div>
+              </div>
+              <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                <div className="flex items-center gap-3">
+                  <div className="p-3 bg-green-100 rounded-xl"><TrendingUp size={20} className="text-green-500" /></div>
+                  <div>
+                    <p className="text-sm text-gray-500">Total Revenue</p>
+                    <p className="text-2xl font-bold text-rose-500">₦{stats.revenue.toLocaleString()}</p>
+                  </div>
+                </div>
+              </div>
+              <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                <div className="flex items-center gap-3">
+                  <div className="p-3 bg-yellow-100 rounded-xl"><Users size={20} className="text-yellow-500" /></div>
+                  <div>
+                    <p className="text-sm text-gray-500">Pending Orders</p>
+                    <p className="text-2xl font-bold text-yellow-500">{stats.pendingOrders}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 animate-pulse">
+                  <div className="h-10 bg-gray-200 rounded-xl" />
+                  <div className="h-6 bg-gray-200 rounded mt-2" />
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Quick Actions */}
+          <h2 className="text-xl font-semibold text-gray-800 mb-4">Quick Actions</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            {quickActions.map((action) => {
+              const Icon = action.icon;
+              const colorClasses = {
+                rose: 'bg-rose-100 text-rose-500 hover:bg-rose-200',
+                blue: 'bg-blue-100 text-blue-500 hover:bg-blue-200',
+                green: 'bg-green-100 text-green-500 hover:bg-green-200',
+                purple: 'bg-purple-100 text-purple-500 hover:bg-purple-200',
+              };
+              
+              return (
+                <Link
+                  key={action.title}
+                  href={action.href}
+                  className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-all group"
+                >
+                  <div className={`p-3 rounded-xl ${colorClasses[action.color as keyof typeof colorClasses]} w-fit mb-3`}>
+                    <Icon size={20} />
+                  </div>
+                  <h3 className="font-semibold text-gray-800 group-hover:text-rose-500 transition-colors">
+                    {action.title}
+                  </h3>
+                  <p className="text-sm text-gray-500">{action.description}</p>
+                </Link>
+              );
+            })}
+          </div>
+
+          {/* Recent Orders Preview */}
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+              <h2 className="font-semibold text-gray-800">Recent Orders</h2>
+              <Link href="/admin-orders" className="text-sm text-rose-500 hover:text-rose-600 transition-colors flex items-center gap-1">
+                View all <ArrowRight size={16} />
+              </Link>
+            </div>
+            
+            <div className="p-6 text-center text-gray-500">
+              <p>Orders will appear here once customers place them</p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}.
+===== C:\Users\Latitude 7400\Desktop\projects\dunni-distributor\app\admin-orders\page.tsx 
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { db } from '@/app/lib/firebase';
+import { collection, getDocs, query, orderBy, doc, updateDoc } from 'firebase/firestore';
+import { Header } from '@/app/components/Header';
+import { Footer } from '@/app/components/Footer';
+
+export default function AdminOrdersPage() {
+  const router = useRouter();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [orders, setOrders] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const auth = localStorage.getItem('adminAuth');
+    if (auth === 'true') {
+      setIsAuthenticated(true);
+      fetchOrders();
+    } else {
+      router.push('/admin');
+    }
+  }, []);
+
+  const fetchOrders = async () => {
+    setLoading(true);
+    try {
+      const q = query(collection(db, 'orders'), orderBy('createdAt', 'desc'));
+      const querySnapshot = await getDocs(q);
+      const ordersList: any[] = [];
+      querySnapshot.forEach((doc) => {
+        ordersList.push({ id: doc.id, ...doc.data() });
+      });
+      setOrders(ordersList);
+    } catch (error) {
+      console.error('Error fetching orders:', error);
+    }
+    setLoading(false);
+  };
+
+  const handleStatusUpdate = async (orderId: string, status: string) => {
+    try {
+      const orderRef = doc(db, 'orders', orderId);
+      await updateDoc(orderRef, { status });
+      fetchOrders();
+    } catch (error) {
+      console.error('Error updating order:', error);
+    }
+  };
+
+  if (!isAuthenticated) {
+    return null;
+  }
+
+  return (
+    <>
+      <Header />
+      <main className="pt-24 pb-20 min-h-screen bg-gradient-to-b from-rose-50 to-white">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="flex items-center justify-between mb-8">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-800">Manage Orders</h1>
+              <p className="text-gray-500">View and update order status</p>
+            </div>
+            <button onClick={() => router.push('/admin/dashboard')} className="px-4 py-2 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 transition-colors">
+              ← Back to Dashboard
+            </button>
+          </div>
+
+          {loading ? (
+            <div className="text-center py-12"><p className="text-gray-500">Loading orders...</p></div>
+          ) : orders.length === 0 ? (
+            <div className="text-center py-12 bg-white rounded-3xl shadow-sm border border-rose-100">
+              <p className="text-gray-500">No orders yet</p>
+            </div>
+          ) : (
+            <div className="bg-white rounded-2xl shadow-sm border border-rose-100 overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Order #</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Customer</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Items</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Total</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {orders.map((order) => (
+                      <tr key={order.id} className="hover:bg-gray-50 transition-colors">
+                        <td className="px-6 py-4 font-medium text-rose-500">{order.orderNumber || 'N/A'}</td>
+                        <td className="px-6 py-4">
+                          <p className="font-medium text-gray-800">{order.customer?.name || 'N/A'}</p>
+                          <p className="text-sm text-gray-500">{order.customer?.phone || 'N/A'}</p>
+                        </td>
+                        <td className="px-6 py-4 text-sm text-gray-600">{order.items?.length || 0} items</td>
+                        <td className="px-6 py-4 font-bold text-gray-800">₦{(order.total || 0).toLocaleString()}</td>
+                        <td className="px-6 py-4">
+                          <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                            order.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
+                            order.status === 'processing' ? 'bg-blue-100 text-blue-700' :
+                            order.status === 'completed' ? 'bg-green-100 text-green-700' :
+                            'bg-gray-100 text-gray-700'
+                          }`}>
+                            {order.status || 'pending'}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 text-sm text-gray-500">
+                          {order.createdAt?.toDate?.() ? order.createdAt.toDate().toLocaleDateString() : 'N/A'}
+                        </td>
+                        <td className="px-6 py-4">
+                          <select
+                            value={order.status || 'pending'}
+                            onChange={(e) => handleStatusUpdate(order.id, e.target.value)}
+                            className="px-3 py-1 rounded-lg text-xs font-medium border border-gray-200 focus:border-rose-400 focus:outline-none"
+                          >
+                            <option value="pending">Pending</option>
+                            <option value="processing">Processing</option>
+                            <option value="completed">Completed</option>
+                            <option value="cancelled">Cancelled</option>
+                          </select>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </div>
+      </main>
+      <Footer />
+    </>
+  );
+}.
+===== C:\Users\Latitude 7400\Desktop\projects\dunni-distributor\app\admin-products\page.tsx 
+'use client';
+
+import { useState, useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
+import { AdminSidebar } from '@/app/components/admin/AdminSidebar';
+import { addProduct } from '@/app/services/productService';
+import { uploadImage } from '@/app/services/uploadService';
+import { Plus, X, Upload, Trash2 } from 'lucide-react';
+
+export default function AdminProductsPage() {
+  const router = useRouter();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  
+  const [formData, setFormData] = useState({
+    name: '',
+    category: '',
+    price: '',
+    description: '',
+    image: '',
+    sizes: [] as string[],
+    colors: [] as string[],
+    inStock: true,
+    featured: false
+  });
+  const [newSize, setNewSize] = useState('');
+  const [newColor, setNewColor] = useState('');
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState('');
+
+  useEffect(() => {
+    const auth = localStorage.getItem('adminAuth');
+    if (auth === 'true') {
+      setIsAuthenticated(true);
+    } else {
+      router.push('/admin');
+    }
+  }, []);
+
+  const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setImageFile(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+ const handleUploadImage = async () => {
+  if (!imageFile) {
+    alert('Please select an image first');
+    return;
+  }
+  
+  setUploadingImage(true);
+  console.log('Starting image upload...');
+  console.log('File:', imageFile.name, imageFile.type, imageFile.size);
+  
+  try {
+    const url = await uploadImage(imageFile);
+    console.log('Upload successful, URL:', url);
+    
+    setFormData({ ...formData, image: url });
+    setImageFile(null);
+    setImagePreview('');
+    alert('✅ Image uploaded successfully!');
+  } catch (error: any) {
+    console.error('Upload error:', error);
+    alert(`❌ Upload failed: ${error.message || 'Unknown error'}`);
+  }
+  
+  setUploadingImage(false);
+};
+
+  const handleAddSize = () => {
+    if (newSize && !formData.sizes.includes(newSize)) {
+      setFormData({ ...formData, sizes: [...formData.sizes, newSize] });
+      setNewSize('');
+    }
+  };
+
+  const handleRemoveSize = (size: string) => {
+    setFormData({ ...formData, sizes: formData.sizes.filter(s => s !== size) });
+  };
+
+  const handleAddColor = () => {
+    if (newColor && !formData.colors.includes(newColor)) {
+      setFormData({ ...formData, colors: [...formData.colors, newColor] });
+      setNewColor('');
+    }
+  };
+
+  const handleRemoveColor = (color: string) => {
+    setFormData({ ...formData, colors: formData.colors.filter(c => c !== color) });
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    // Validate required fields
+    if (!formData.name || !formData.category || !formData.price || !formData.description) {
+      alert('⚠️ Please fill in all required fields');
+      return;
+    }
+
+    if (!formData.image) {
+      alert('⚠️ Please upload a product image first.');
+      return;
+    }
+
+    setLoading(true);
+    
+    try {
+      const productData = {
+        name: formData.name,
+        category: formData.category,
+        price: parseInt(formData.price),
+        description: formData.description,
+        image: formData.image,
+        sizes: formData.sizes,
+        colors: formData.colors,
+        inStock: formData.inStock,
+        featured: formData.featured
+      };
+
+      console.log('Saving product:', productData);
+      
+      const result = await addProduct(productData);
+      
+      if (result.success) {
+        alert('✅ Product added successfully!');
+        // Reset form
+        setFormData({
+          name: '',
+          category: '',
+          price: '',
+          description: '',
+          image: '',
+          sizes: [],
+          colors: [],
+          inStock: true,
+          featured: false
+        });
+        setImagePreview('');
+        setImageFile(null);
+        if (fileInputRef.current) {
+          fileInputRef.current.value = '';
+        }
+      } else {
+        alert(`❌ Failed to add product: ${result.error || 'Unknown error'}`);
+      }
+    } catch (error: any) {
+      console.error('Submit error:', error);
+      alert(`❌ Error: ${error.message || 'Unknown error'}`);
+    }
+    setLoading(false);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('adminAuth');
+    router.push('/admin');
+  };
+
+  if (!isAuthenticated) {
+    return null;
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <AdminSidebar onLogout={handleLogout} />
+
+      {/* Main Content */}
+      <main className="lg:ml-64 p-6">
+        <div className="max-w-4xl mx-auto">
+          <div className="flex items-center justify-between mb-8">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-800">Add New Product</h1>
+              <p className="text-gray-500">Fill in the details to add a new product</p>
+            </div>
+          </div>
+
+          <form onSubmit={handleSubmit} className="bg-white rounded-3xl p-6 shadow-md border border-gray-100 space-y-6">
+            {/* Product Name */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Product Name *
+              </label>
+              <input
+                type="text"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-rose-400 focus:outline-none transition-colors text-gray-700 placeholder-gray-500"
+                placeholder="e.g., Floral Print Maxi Dress"
+                required
+              />
+            </div>
+
+            {/* Category */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Category *
+              </label>
+              <select
+                value={formData.category}
+                onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-rose-400 focus:outline-none transition-colors text-gray-700"
+                required
+              >
+                <option value="">Select category</option>
+                <option value="Dresses">Dresses</option>
+                <option value="Bags">Bags</option>
+                <option value="Shoes">Shoes</option>
+                <option value="Accessories">Accessories</option>
+                <option value="Jewelry">Jewelry</option>
+              </select>
+            </div>
+
+            {/* Price */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Price (₦) *
+              </label>
+              <input
+                type="number"
+                value={formData.price}
+                onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-rose-400 focus:outline-none transition-colors text-gray-700 placeholder-gray-500"
+                placeholder="e.g., 25000"
+                required
+              />
+            </div>
+
+            {/* Description */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Description *
+              </label>
+              <textarea
+                value={formData.description}
+                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                rows={3}
+                className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-rose-400 focus:outline-none transition-colors text-gray-700 placeholder-gray-500 resize-none"
+                placeholder="Describe your product..."
+                required
+              />
+            </div>
+
+            {/* Image Upload */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Product Image *
+              </label>
+              
+              {formData.image ? (
+                <div className="relative">
+                  <img
+                    src={formData.image}
+                    alt="Product"
+                    className="w-full h-48 object-contain rounded-xl border border-gray-200 bg-gray-50"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setFormData({ ...formData, image: '' })}
+                    className="absolute top-2 right-2 p-2 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors"
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+              ) : (
+                <div className="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center hover:border-rose-400 transition-colors">
+                  {imagePreview ? (
+                    <div>
+                      <img
+                        src={imagePreview}
+                        alt="Preview"
+                        className="w-full h-40 object-contain mb-4"
+                      />
+                      <div className="flex gap-2 justify-center">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setImagePreview('');
+                            setImageFile(null);
+                            if (fileInputRef.current) {
+                              fileInputRef.current.value = '';
+                            }
+                          }}
+                          className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleUploadImage}
+                          disabled={uploadingImage}
+                          className="px-4 py-2 bg-rose-500 text-white rounded-lg hover:bg-rose-600 transition-colors disabled:opacity-50"
+                        >
+                          {uploadingImage ? 'Uploading...' : 'Upload Image'}
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <input
+                        type="file"
+                        ref={fileInputRef}
+                        onChange={handleImageSelect}
+                        accept="image/*"
+                        className="hidden"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="w-full py-8 flex flex-col items-center gap-2"
+                      >
+                        <Upload size={48} className="text-gray-400" />
+                        <span className="text-gray-500">Click to select an image</span>
+                        <span className="text-xs text-gray-400">PNG, JPG, WEBP up to 5MB</span>
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Sizes */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Sizes
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={newSize}
+                  onChange={(e) => setNewSize(e.target.value)}
+                  placeholder="e.g., M"
+                  className="flex-1 px-4 py-3 rounded-xl border border-gray-300 focus:border-rose-400 focus:outline-none transition-colors text-gray-700 placeholder-gray-500"
+                  onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddSize())}
+                />
+                <button
+                  type="button"
+                  onClick={handleAddSize}
+                  className="px-4 py-3 bg-rose-500 text-white rounded-xl hover:bg-rose-600 transition-colors"
+                >
+                  <Plus size={20} />
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {formData.sizes.map((size) => (
+                  <span key={size} className="inline-flex items-center gap-1 px-3 py-1 bg-rose-100 text-rose-700 rounded-full text-sm">
+                    {size}
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveSize(size)}
+                      className="hover:text-rose-900"
+                    >
+                      <X size={14} />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Colors */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Colors
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={newColor}
+                  onChange={(e) => setNewColor(e.target.value)}
+                  placeholder="e.g., Red"
+                  className="flex-1 px-4 py-3 rounded-xl border border-gray-300 focus:border-rose-400 focus:outline-none transition-colors text-gray-700 placeholder-gray-500"
+                  onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddColor())}
+                />
+                <button
+                  type="button"
+                  onClick={handleAddColor}
+                  className="px-4 py-3 bg-rose-500 text-white rounded-xl hover:bg-rose-600 transition-colors"
+                >
+                  <Plus size={20} />
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {formData.colors.map((color) => (
+                  <span key={color} className="inline-flex items-center gap-1 px-3 py-1 bg-rose-100 text-rose-700 rounded-full text-sm">
+                    {color}
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveColor(color)}
+                      className="hover:text-rose-900"
+                    >
+                      <X size={14} />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Toggle Options */}
+            <div className="flex gap-6">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={formData.inStock}
+                  onChange={(e) => setFormData({ ...formData, inStock: e.target.checked })}
+                  className="w-4 h-4 text-rose-500 focus:ring-rose-500"
+                />
+                <span className="text-sm text-gray-700">In Stock</span>
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={formData.featured}
+                  onChange={(e) => setFormData({ ...formData, featured: e.target.checked })}
+                  className="w-4 h-4 text-rose-500 focus:ring-rose-500"
+                />
+                <span className="text-sm text-gray-700">Featured</span>
+              </label>
+            </div>
+
+            {/* Submit Button */}
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-4 bg-gradient-to-r from-rose-400 to-pink-500 text-white font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {loading ? 'Adding Product...' : 'Add Product'}
+            </button>
+          </form>
+        </div>
+      </main>
+    </div>
+  );
+}.
+===== C:\Users\Latitude 7400\Desktop\projects\dunni-distributor\app\admin-products\list\page.tsx 
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { AdminSidebar } from '@/app/components/admin/AdminSidebar';
+import { getProducts, deleteProduct } from '@/app/services/productService';
+import { Package, Trash2, Edit, Eye, Plus } from 'lucide-react';
+
+export default function AdminProductList() {
+  const router = useRouter();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [products, setProducts] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const auth = localStorage.getItem('adminAuth');
+    if (auth === 'true') {
+      setIsAuthenticated(true);
+      fetchProducts();
+    } else {
+      router.push('/admin');
+    }
+  }, []);
+
+  const fetchProducts = async () => {
+    setLoading(true);
+    const result = await getProducts();
+    if (result.success) {
+      setProducts(result.products);
+    }
+    setLoading(false);
+  };
+
+  const handleDelete = async (id: string) => {
+    if (confirm('Are you sure you want to delete this product?')) {
+      const result = await deleteProduct(id);
+      if (result.success) {
+        alert('✅ Product deleted!');
+        fetchProducts();
+      }
+    }
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('adminAuth');
+    router.push('/admin');
+  };
+
+  if (!isAuthenticated) {
+    return null;
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <AdminSidebar onLogout={handleLogout} />
+
+      {/* Main Content */}
+      <main className="lg:ml-64 p-6">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex justify-between items-center mb-8">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-800">📦 All Products</h1>
+              <p className="text-gray-500">Manage your product catalog</p>
+            </div>
+            <Link
+              href="/admin-products"
+              className="px-4 py-2 bg-rose-500 text-white rounded-xl hover:bg-rose-600 transition-colors flex items-center gap-2"
+            >
+              <Plus size={16} /> Add Product
+            </Link>
+          </div>
+
+          {loading ? (
+            <div className="text-center py-12"><p className="text-gray-500">Loading products...</p></div>
+          ) : products.length === 0 ? (
+            <div className="text-center py-12 bg-white rounded-3xl shadow-sm border border-rose-100">
+              <Package size={48} className="text-gray-300 mx-auto mb-4" />
+              <p className="text-gray-500">No products yet</p>
+              <Link href="/admin-products" className="mt-2 text-rose-500 hover:text-rose-600 font-medium inline-block">
+                Add your first product →
+              </Link>
+            </div>
+          ) : (
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Product</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Category</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Price</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Stock</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {products.map((product) => (
+                      <tr key={product.id} className="hover:bg-gray-50 transition-colors">
+                        <td className="px-6 py-4">
+                          <div className="flex items-center gap-3">
+                            <img 
+                              src={product.image || '/images/placeholder.jpg'} 
+                              alt={product.name} 
+                              className="w-12 h-12 object-cover rounded-lg bg-gray-100"
+                              onError={(e) => { e.currentTarget.src = '/images/placeholder.jpg'; }}
+                            />
+                            <div>
+                              <p className="font-medium text-gray-800">{product.name}</p>
+                              <p className="text-sm text-gray-500 line-clamp-1">{product.description}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-6 py-4">
+                          <span className="px-3 py-1 bg-rose-100 text-rose-700 rounded-full text-xs font-medium">
+                            {product.category || 'Uncategorized'}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 font-semibold text-gray-800">₦{product.price?.toLocaleString() || 0}</td>
+                        <td className="px-6 py-4">
+                          <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                            product.inStock ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                          }`}>
+                            {product.inStock ? 'In Stock' : 'Out of Stock'}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4">
+                          <div className="flex gap-2">
+                            <button className="p-1.5 hover:bg-blue-50 rounded-lg text-gray-400 hover:text-blue-500">
+                              <Eye size={16} />
+                            </button>
+                            <button className="p-1.5 hover:bg-yellow-50 rounded-lg text-gray-400 hover:text-yellow-500">
+                              <Edit size={16} />
+                            </button>
+                            <button 
+                              onClick={() => handleDelete(product.id)}
+                              className="p-1.5 hover:bg-red-50 rounded-lg text-gray-400 hover:text-red-500"
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}.
+===== C:\Users\Latitude 7400\Desktop\projects\dunni-distributor\app\checkout\page.tsx 
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useCart } from '@/app/providers/CartProvider';
+import { db } from '@/app/lib/firebase';
+import { collection, addDoc, Timestamp } from 'firebase/firestore';
+import { Header } from '@/app/components/Header';
+import { Footer } from '@/app/components/Footer';
+import { User, Phone, MapPin, Mail, ArrowLeft, CheckCircle, Package, Truck, Clock } from 'lucide-react';
+import Link from 'next/link';
+
+declare global {
+  interface Window {
+    PaystackPop: any;
+  }
+}
+
+export default function CheckoutPage() {
+  const router = useRouter();
+  const { items, total, clearCart } = useCart();
+  const [formData, setFormData] = useState({
+    name: '',
+    phone: '',
+    email: '',
+    address: ''
+  });
+  const [notes, setNotes] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [paymentSuccess, setPaymentSuccess] = useState(false);
+  const [orderNumber, setOrderNumber] = useState('');
+  const [orderId, setOrderId] = useState('');
+  const [error, setError] = useState('');
+  const [paymentReference, setPaymentReference] = useState('');
+
+  useEffect(() => {
+    if (items.length === 0 && !paymentSuccess) {
+      router.push('/');
+    }
+  }, [items, router, paymentSuccess]);
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value
+    });
+  };
+
+  const saveOrderToFirebase = async (orderData: any) => {
+    try {
+      const docRef = await addDoc(collection(db, 'orders'), {
+        ...orderData,
+        createdAt: Timestamp.now()
+      });
+      return { success: true, id: docRef.id };
+    } catch (error: any) {
+      return { success: false, error: error.message };
+    }
+  };
+
+  const handlePaymentSuccess = async (response: any) => {
+    console.log('Payment successful:', response);
+    
+    const orderNum = `DUN-${Date.now().toString().slice(-4)}`;
+    setOrderNumber(orderNum);
+    setPaymentReference(response.reference || 'N/A');
+    
+    const orderData = {
+      orderNumber: orderNum,
+      customer: {
+        name: formData.name,
+        phone: formData.phone,
+        email: formData.email,
+        address: formData.address
+      },
+      items: items.map(item => ({
+        name: item.name,
+        size: item.size,
+        quantity: item.quantity,
+        price: item.price,
+        emoji: item.emoji || '👗'
+      })),
+      total: total,
+      paymentReference: response.reference || 'N/A',
+      status: 'pending' as const,
+      notes: notes || ''
+    };
+
+    try {
+      console.log('Saving order to Firestore...');
+      const result = await saveOrderToFirebase(orderData);
+      console.log('Save result:', result);
+      
+      if (result.success) {
+        localStorage.setItem('lastOrder', JSON.stringify({
+          orderNumber: orderNum,
+          orderId: result.id,
+          customerName: formData.name,
+          total: total,
+          timestamp: new Date().toISOString()
+        }));
+        
+        setOrderId(result.id || '');
+        setPaymentSuccess(true);
+        clearCart();
+        setLoading(false);
+      } else {
+        console.error('Failed to save order:', result.error);
+        setError(`Payment successful but order could not be saved: ${result.error || 'Unknown error'}`);
+        setLoading(false);
+      }
+    } catch (err: any) {
+      console.error('Error saving order:', err);
+      setError(`Error saving order: ${err.message || 'Unknown error'}`);
+      setLoading(false);
+    }
+  };
+
+  const handlePaystackPayment = () => {
+    if (!formData.name || !formData.phone || !formData.email || !formData.address) {
+      setError('Please fill in all fields');
+      return;
+    }
+    
+    setError('');
+    setLoading(true);
+
+    if (typeof window !== 'undefined' && window.PaystackPop) {
+      openPaystack();
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://js.paystack.co/v1/inline.js';
+    script.async = true;
+    
+    script.onload = () => {
+      console.log('Paystack script loaded');
+      openPaystack();
+    };
+    
+    script.onerror = () => {
+      setError('Failed to load payment gateway. Please try again.');
+      setLoading(false);
+    };
+    
+    document.body.appendChild(script);
+  };
+
+  const openPaystack = () => {
+    try {
+      const publicKey = process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY;
+      
+      if (!publicKey || publicKey === '') {
+        setError('Payment configuration error. Please contact support.');
+        setLoading(false);
+        return;
+      }
+
+      console.log('Opening Paystack');
+
+      const handler = window.PaystackPop.setup({
+        key: publicKey,
+        email: formData.email,
+        amount: total * 100,
+        currency: 'NGN',
+        ref: `DUN-${Date.now()}`,
+        metadata: {
+          custom_fields: [
+            {
+              display_name: "Customer Name",
+              variable_name: "customer_name",
+              value: formData.name
+            },
+            {
+              display_name: "Phone",
+              variable_name: "phone",
+              value: formData.phone
+            },
+            {
+              display_name: "Address",
+              variable_name: "address",
+              value: formData.address
+            }
+          ]
+        },
+        callback: function(response: any) {
+          console.log('Paystack callback received:', response);
+          setLoading(false);
+          handlePaymentSuccess(response);
+        },
+        onClose: function() {
+          console.log('Paystack modal closed');
+          setLoading(false);
+        }
+      });
+
+      handler.openIframe();
+    } catch (err) {
+      console.error('Paystack error:', err);
+      setError('Payment failed. Please try again.');
+      setLoading(false);
+    }
+  };
+
+  // 🎉 SUCCESS PAGE
+  if (paymentSuccess) {
+    return (
+      <>
+        <Header />
+        <main className="pt-24 pb-20 min-h-screen bg-gradient-to-b from-rose-50 to-white">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6">
+            <div className="bg-white rounded-3xl p-8 sm:p-12 shadow-2xl border border-rose-100">
+              <div className="text-center mb-8">
+                <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <CheckCircle size={40} className="text-green-500" />
+                </div>
+                <h1 className="text-3xl font-bold text-gray-800">Payment Successful! 🎉</h1>
+                <p className="text-gray-500 mt-2">Thank you for your order</p>
+              </div>
+
+              <div className="bg-rose-50 rounded-2xl p-6 mb-6">
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div>
+                    <p className="text-sm text-gray-500">Order Number</p>
+                    <p className="text-2xl font-bold text-rose-500">{orderNumber}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-500">Payment Reference</p>
+                    <p className="text-sm font-mono text-gray-700">{paymentReference}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-blue-50 rounded-2xl p-4 mb-6 border border-blue-200">
+                <p className="text-sm text-gray-700 mb-2 font-medium">📌 Save this link to track your order:</p>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <input
+                    type="text"
+                    value={`${typeof window !== 'undefined' ? window.location.origin : ''}/order/${orderNumber}`}
+                    readOnly
+                    className="flex-1 px-4 py-2 bg-white rounded-xl border border-gray-300 text-gray-700 text-sm min-w-[200px]"
+                  />
+                  <button
+                    onClick={() => {
+                      navigator.clipboard.writeText(`${window.location.origin}/order/${orderNumber}`);
+                      alert('✅ Link copied to clipboard!');
+                    }}
+                    className="px-4 py-2 bg-rose-500 text-white rounded-xl hover:bg-rose-600 transition-colors text-sm font-medium"
+                  >
+                    Copy Link
+                  </button>
+                </div>
+              </div>
+
+              <div className="border-t border-rose-100 pt-6 mb-6">
+                <h3 className="font-semibold text-gray-700 mb-3">Order Items</h3>
+                <div className="space-y-2">
+                  {items.map((item) => (
+                    <div key={item.id} className="flex justify-between text-sm py-1 border-b border-rose-50">
+                      <span className="text-gray-700">{item.emoji || '👗'} {item.name} ({item.size}) ×{item.quantity}</span>
+                      <span className="font-medium text-gray-700">₦{(item.price * item.quantity).toLocaleString()}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex justify-between font-bold text-lg pt-3 border-t border-rose-100 mt-3">
+                  <span className="text-gray-800">Total</span>
+                  <span className="text-rose-500">₦{total.toLocaleString()}</span>
+                </div>
+              </div>
+
+              <div className="bg-gray-50 rounded-2xl p-4 mb-6">
+                <h3 className="font-semibold text-gray-700 mb-2">Delivery Details</h3>
+                <div className="grid md:grid-cols-2 gap-2 text-sm">
+                  <p className="text-gray-700"><span className="text-gray-500">Name:</span> {formData.name}</p>
+                  <p className="text-gray-700"><span className="text-gray-500">Phone:</span> {formData.phone}</p>
+                  <p className="md:col-span-2 text-gray-700"><span className="text-gray-500">Address:</span> {formData.address}</p>
+                  {notes && (
+                    <p className="md:col-span-2 text-gray-700"><span className="text-gray-500">Notes:</span> {notes}</p>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-3">
+                <Link
+                  href={`/order/${orderNumber}`}
+                  className="flex-1 py-3 bg-rose-500 text-white font-semibold rounded-xl hover:bg-rose-600 transition-colors text-center"
+                >
+                  🔍 Track Order
+                </Link>
+                <a
+                  href={`https://wa.me/2348163126734?text=${encodeURIComponent(
+                    `Hi, I just placed order #${orderNumber}. My name is ${formData.name}. Please confirm my order.`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 py-3 bg-green-500 text-white font-semibold rounded-xl hover:bg-green-600 transition-colors text-center"
+                >
+                  💬 Contact Us
+                </a>
+                <Link
+                  href="/"
+                  className="flex-1 py-3 bg-gray-100 text-gray-700 font-semibold rounded-xl hover:bg-gray-200 transition-colors text-center"
+                >
+                  🏠 Home
+                </Link>
+              </div>
+            </div>
+          </div>
+        </main>
+        <Footer />
+      </>
+    );
+  }
+
+  // Checkout Form
+  return (
+    <>
+      <Header />
+      <main className="pt-24 pb-20 min-h-screen bg-gradient-to-b from-rose-50 to-white">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6">
+          <Link href="/" className="inline-flex items-center gap-2 text-rose-500 hover:text-rose-600 transition-colors mb-6">
+            <ArrowLeft size={20} />
+            Back to Menu
+          </Link>
+          
+          <div className="grid md:grid-cols-3 gap-6">
+            {/* Order Summary */}
+            <div className="md:col-span-1">
+              <div className="bg-white rounded-3xl p-6 shadow-md border border-rose-100 sticky top-24">
+                <h3 className="font-bold text-gray-800 mb-4">Order Summary</h3>
+                <div className="space-y-2 max-h-60 overflow-y-auto">
+                  {items.map((item) => (
+                    <div key={item.id} className="flex justify-between text-sm py-1 border-b border-rose-50">
+                      <span className="text-gray-700">{item.emoji || '👗'} {item.name} ×{item.quantity}</span>
+                      <span className="font-medium text-gray-700">₦{(item.price * item.quantity).toLocaleString()}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="border-t border-rose-100 mt-3 pt-3">
+                  <div className="flex justify-between font-bold text-lg">
+                    <span className="text-gray-800">Total</span>
+                    <span className="text-rose-500">₦{total.toLocaleString()}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            {/* Checkout Form */}
+            <div className="md:col-span-2">
+              <div className="bg-white rounded-3xl p-6 shadow-md border border-rose-100">
+                <h2 className="text-2xl font-bold text-gray-800 mb-6">Checkout</h2>
+                
+                <div className="space-y-4">
+                  {error && (
+                    <div className="bg-red-50 text-red-600 text-sm p-3 rounded-xl">
+                      ❌ {error}
+                    </div>
+                  )}
+
+                  <div className="relative">
+                    <User size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <input
+                      type="text"
+                      name="name"
+                      placeholder="Full name *"
+                      value={formData.name}
+                      onChange={handleInputChange}
+                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-300 focus:border-rose-400 focus:outline-none transition-colors text-gray-700 placeholder-gray-500"
+                      required
+                    />
+                  </div>
+                  
+                  <div className="relative">
+                    <Phone size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <input
+                      type="tel"
+                      name="phone"
+                      placeholder="Phone number *"
+                      value={formData.phone}
+                      onChange={handleInputChange}
+                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-300 focus:border-rose-400 focus:outline-none transition-colors text-gray-700 placeholder-gray-500"
+                      required
+                    />
+                  </div>
+                  
+                  <div className="relative">
+                    <Mail size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <input
+                      type="email"
+                      name="email"
+                      placeholder="Email address *"
+                      value={formData.email}
+                      onChange={handleInputChange}
+                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-300 focus:border-rose-400 focus:outline-none transition-colors text-gray-700 placeholder-gray-500"
+                      required
+                    />
+                  </div>
+                  
+                  <div className="relative">
+                    <MapPin size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <input
+                      type="text"
+                      name="address"
+                      placeholder="Delivery address *"
+                      value={formData.address}
+                      onChange={handleInputChange}
+                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-300 focus:border-rose-400 focus:outline-none transition-colors text-gray-700 placeholder-gray-500"
+                      required
+                    />
+                  </div>
+
+                  <div className="relative">
+                    <textarea
+                      name="notes"
+                      placeholder="📝 Special instructions or delivery notes (optional)"
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
+                      rows={2}
+                      className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-rose-400 focus:outline-none transition-colors text-gray-700 placeholder-gray-500 resize-none"
+                    />
+                  </div>
+
+                  <button
+                    onClick={handlePaystackPayment}
+                    disabled={!formData.name || !formData.phone || !formData.email || !formData.address || loading}
+                    className="w-full py-4 bg-gradient-to-r from-rose-400 to-pink-500 text-white font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {loading ? (
+                      <span className="flex items-center justify-center gap-2">
+                        <span className="animate-spin">⏳</span>
+                        Processing...
+                      </span>
+                    ) : (
+                      `Pay ₦${total.toLocaleString()} with Paystack`
+                    )}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </>
+  );
+}.
+===== C:\Users\Latitude 7400\Desktop\projects\dunni-distributor\app\components\Cart.tsx 
+'use client';
+
+import { motion, AnimatePresence } from 'framer-motion';
+import { ShoppingBag, Trash2, X, Plus, Minus } from 'lucide-react';
+import { useCart } from '@/app/providers/CartProvider';
+
+export const Cart = () => {
+  const { items, removeItem, updateQuantity, total, itemCount, clearCart } = useCart();
+  
+  if (items.length === 0) {
+    return (
+      <div className="text-center py-8">
+        <ShoppingBag className="w-12 h-12 text-pink-200 mx-auto mb-3" />
+        <p className="text-gray-400 text-sm">Your cart is empty</p>
+        <p className="text-gray-300 text-xs">Add some delicious ice cream!</p>
+      </div>
+    );
+  }
+  
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="space-y-3"
+    >
+      <AnimatePresence>
+        {items.map((item) => (
+          <motion.div
+            key={item.id}
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 20 }}
+            className="flex items-center justify-between bg-white/50 rounded-xl p-3"
+          >
+            <div className="flex items-center gap-2 flex-1 min-w-0">
+              <span className="text-xl">{item.emoji || '🍦'}</span>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-gray-700 truncate">
+                  {item.name}
+                </p>
+                <p className="text-xs text-gray-400">{item.size}</p>
+              </div>
+            </div>
+            
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                  className="w-6 h-6 rounded-full bg-pink-100 hover:bg-pink-200 flex items-center justify-center text-pink-500 text-xs"
+                >
+                  -
+                </button>
+                <span className="w-6 text-center text-sm font-medium">
+                  {item.quantity}
+                </span>
+                <button
+                  onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                  className="w-6 h-6 rounded-full bg-pink-400 hover:bg-pink-500 flex items-center justify-center text-white text-xs"
+                >
+                  +
+                </button>
+              </div>
+              
+              <span className="text-sm font-semibold text-pink-500 w-16 text-right">
+                ₦{(item.price * item.quantity).toLocaleString()}
+              </span>
+              
+              <button
+                onClick={() => removeItem(item.id)}
+                className="text-gray-300 hover:text-red-400 transition-colors"
+              >
+                <X size={16} />
+              </button>
+            </div>
+          </motion.div>
+        ))}
+      </AnimatePresence>
+      
+      <div className="border-t border-pink-100 pt-3 mt-3">
+        <div className="flex justify-between items-center">
+          <span className="font-semibold text-gray-700">Total</span>
+          <span className="text-xl font-bold text-pink-500">
+            ₦{total.toLocaleString()}
+          </span>
+        </div>
+        <button
+          onClick={clearCart}
+          className="text-xs text-gray-400 hover:text-pink-500 transition-colors mt-1"
+        >
+          Clear cart
+        </button>
+      </div>
+    </motion.div>
+  );
+};.
+===== C:\Users\Latitude 7400\Desktop\projects\dunni-distributor\app\components\CartDrawer.tsx 
+'use client';
+
+import { motion, AnimatePresence } from 'framer-motion';
+import { X, ShoppingBag, Trash2, Plus, Minus } from 'lucide-react';
+import { useCart } from '@/app/providers/CartProvider';
+import Link from 'next/link';
+
+export const CartDrawer = () => {
+  const { items, removeItem, updateQuantity, total, itemCount, clearCart, isOpen, setIsOpen } = useCart();
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50"
+            onClick={() => setIsOpen(false)}
+          />
+          
+          <motion.div
+            initial={{ x: '100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '100%' }}
+            transition={{ type: 'spring', damping: 25 }}
+            className="fixed right-0 top-0 h-full w-full max-w-md bg-white z-50 shadow-2xl"
+          >
+            <div className="flex flex-col h-full">
+              <div className="flex items-center justify-between p-4 border-b border-pink-100 bg-pink-50/30">
+                <div className="flex items-center gap-3">
+                  <ShoppingBag size={20} className="text-pink-500" />
+                  <h2 className="text-lg font-bold text-gray-800">Your Cart</h2>
+                  <span className="text-xs bg-pink-400 text-white px-2 py-0.5 rounded-full">
+                    {itemCount} items
+                  </span>
+                </div>
+                <button
+                  onClick={() => setIsOpen(false)}
+                  className="p-2 hover:bg-pink-100 rounded-full transition-colors"
+                >
+                  <X size={20} className="text-gray-500" />
+                </button>
+              </div>
+              
+              <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                {items.length === 0 ? (
+                  <div className="text-center py-12">
+                    <div className="w-20 h-20 bg-pink-50 rounded-full flex items-center justify-center text-4xl mx-auto mb-4">
+                      🍦
+                    </div>
+                    <p className="text-gray-500">Your cart is empty</p>
+                    <p className="text-sm text-gray-400">Add some delicious ice cream!</p>
+                  </div>
+                ) : (
+                  items.map((item) => (
+                    <div key={item.id} className="bg-pink-50/50 rounded-2xl p-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center text-2xl shadow-sm">
+                          {item.emoji || '🍦'}
+                        </div>
+                        
+                        <div className="flex-1 min-w-0">
+                          <p className="font-semibold text-gray-800 text-sm truncate">
+                            {item.name}
+                          </p>
+                          <p className="text-xs text-gray-500">{item.size}</p>
+                          <p className="text-sm font-bold text-pink-500">
+                            ₦{item.price.toLocaleString()}
+                          </p>
+                        </div>
+                        
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                            className="w-7 h-7 rounded-full bg-white shadow-sm hover:bg-pink-50 flex items-center justify-center text-pink-500 transition-colors"
+                          >
+                            <Minus size={12} />
+                          </button>
+                          
+                          <span className="w-6 text-center text-sm font-semibold">
+                            {item.quantity}
+                          </span>
+                          
+                          <button
+                            onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                            className="w-7 h-7 rounded-full bg-pink-400 hover:bg-pink-500 flex items-center justify-center text-white transition-colors shadow-sm"
+                          >
+                            <Plus size={12} />
+                          </button>
+                          
+                          <button
+                            onClick={() => removeItem(item.id)}
+                            className="p-1.5 hover:bg-red-50 rounded-lg transition-colors text-gray-400 hover:text-red-500"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+              
+              {items.length > 0 && (
+                <div className="border-t border-pink-100 p-4 bg-white">
+                  <div className="flex justify-between items-center mb-3">
+                    <span className="text-gray-600">Total</span>
+                    <span className="text-2xl font-bold text-pink-500">
+                      ₦{total.toLocaleString()}
+                    </span>
+                  </div>
+                  
+                  <div className="flex gap-2">
+                    <button
+                      onClick={clearCart}
+                      className="flex-1 py-3 bg-gray-100 text-gray-600 font-semibold rounded-xl hover:bg-gray-200 transition-colors"
+                    >
+                      Clear
+                    </button>
+                    <Link
+                      href="/checkout"
+                      onClick={() => setIsOpen(false)}
+                      className="flex-1 py-3 bg-gradient-to-r from-pink-400 to-rose-400 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all text-center"
+                    >
+                      Checkout
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </div>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+  );
+};echo ..
+===== C:\Users\Latitude 7400\Desktop\projects\dunni-distributor\app\components\FeaturedProducts.tsx 
+'use client';
+
+import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { ProductCard } from './ProductCard';
+import { getProducts } from '@/app/services/productService';
+
+export const FeaturedProducts = () => {
+  const [products, setProducts] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      const result = await getProducts();
+      if (result.success) {
+        // Ensure each product has default values
+        const productsWithDefaults = (result.products || []).map((p: any) => ({
+          ...p,
+          sizes: Array.isArray(p.sizes) ? p.sizes : ['M'],
+          colors: Array.isArray(p.colors) ? p.colors : [],
+          price: p.price || 0,
+          inStock: p.inStock !== undefined ? p.inStock : true,
+        }));
+        setProducts(productsWithDefaults);
+      }
+      setLoading(false);
+    };
+    fetchProducts();
+  }, []);
+
+  if (loading) {
+    return (
+      <section className="py-20 bg-white">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 text-center">
+          <p className="text-gray-500">Loading products...</p>
+        </div>
+      </section>
+    );
+  }
+
+  if (!products || products.length === 0) {
+    return (
+      <section className="py-20 bg-white">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 text-center">
+          <div className="mb-12">
+            <h2 className="text-3xl sm:text-4xl font-bold text-gray-800">
+              Premium <span className="text-gradient">Fashion</span>
+            </h2>
+            <p className="text-gray-500 mt-3">No products yet. Add some from the admin panel!</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="py-20 bg-white">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="text-center mb-12"
+        >
+          <span className="inline-block px-4 py-1.5 bg-rose-100 text-rose-500 text-sm font-semibold rounded-full mb-4">
+            Our Collection
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-bold text-gray-800">
+            Premium <span className="text-gradient">Fashion</span>
+          </h2>
+          <p className="text-gray-500 mt-3 max-w-md mx-auto">
+            Discover our curated collection of premium fashion pieces
+          </p>
+        </motion.div>
+        
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {products.map((product, index) => (
+            <ProductCard 
+              key={product.id || index} 
+              {...product} 
+              index={index} 
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};echo ..
+===== C:\Users\Latitude 7400\Desktop\projects\dunni-distributor\app\components\Footer.tsx 
+'use client';
+
+import Link from 'next/link';
+import { Heart, Mail, Phone, MapPin } from 'lucide-react';
+// Remove the social icons from lucide-react import
+
+export const Footer = () => {
+  return (
+    <footer className="bg-gray-900 text-gray-300">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          {/* Brand */}
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <span className="text-2xl">👗</span>
+              <span className="text-xl font-bold text-white">Dunni</span>
+            </div>
+            <p className="text-sm text-gray-400 leading-relaxed">
+              Premium fashion that speaks for you. Elegant dresses, bags, and accessories curated just for you.
+            </p>
+            <div className="flex gap-3 mt-4">
+              {/* Social Icons - Using emojis as fallback */}
+              <a href="#" className="p-2 bg-gray-800 rounded-full hover:bg-rose-500 transition-colors">
+                <span className="text-gray-300 text-sm">📸</span>
+              </a>
+              <a href="#" className="p-2 bg-gray-800 rounded-full hover:bg-rose-500 transition-colors">
+                <span className="text-gray-300 text-sm">🐦</span>
+              </a>
+              <a href="#" className="p-2 bg-gray-800 rounded-full hover:bg-rose-500 transition-colors">
+                <span className="text-gray-300 text-sm">📘</span>
+              </a>
+              <a href="#" className="p-2 bg-gray-800 rounded-full hover:bg-rose-500 transition-colors">
+                <span className="text-gray-300 text-sm">▶️</span>
+              </a>
+            </div>
+          </div>
+          
+          {/* Quick Links */}
+          <div>
+            <h4 className="text-white font-semibold mb-3">Quick Links</h4>
+            <ul className="space-y-2 text-sm">
+              <li><Link href="/menu" className="hover:text-rose-400 transition-colors">Shop All</Link></li>
+              <li><Link href="/about" className="hover:text-rose-400 transition-colors">About Us</Link></li>
+              <li><Link href="/my-orders" className="hover:text-rose-400 transition-colors">My Orders</Link></li>
+              <li><Link href="/admin" className="hover:text-rose-400 transition-colors">Admin</Link></li>
+            </ul>
+          </div>
+          
+          {/* Categories */}
+          <div>
+            <h4 className="text-white font-semibold mb-3">Categories</h4>
+            <ul className="space-y-2 text-sm">
+              <li className="hover:text-rose-400 transition-colors cursor-pointer">Dresses</li>
+              <li className="hover:text-rose-400 transition-colors cursor-pointer">Bags</li>
+              <li className="hover:text-rose-400 transition-colors cursor-pointer">Shoes</li>
+              <li className="hover:text-rose-400 transition-colors cursor-pointer">Accessories</li>
+            </ul>
+          </div>
+          
+          {/* Contact */}
+          <div>
+            <h4 className="text-white font-semibold mb-3">Get in Touch</h4>
+            <ul className="space-y-3 text-sm">
+              <li className="flex items-center gap-3">
+                <Phone size={16} className="text-rose-400 flex-shrink-0" />
+                <span>+234 816 312 6734</span>
+              </li>
+              <li className="flex items-center gap-3">
+                <Mail size={16} className="text-rose-400 flex-shrink-0" />
+                <span>hello@dunni.com</span>
+              </li>
+              <li className="flex items-center gap-3">
+                <MapPin size={16} className="text-rose-400 flex-shrink-0" />
+                <span>Lagos, Nigeria</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+        
+        <div className="border-t border-gray-800 mt-8 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-gray-500">
+          <p>© 2026 Dunni the Distributor. All rights reserved.</p>
+          <p className="flex items-center gap-1">
+            OshilaTech
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+};echo ..
+===== C:\Users\Latitude 7400\Desktop\projects\dunni-distributor\app\components\Header.tsx 
+'use client';
+
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { ShoppingBag, Menu, X } from 'lucide-react';
+import { useCart } from '@/app/providers/CartProvider';
+
+export const Header = () => {
+  const { itemCount, setIsOpen } = useCart();
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 50);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  return (
+    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      isScrolled ? 'bg-white/95 backdrop-blur-md shadow-sm' : 'bg-transparent'
+    }`}>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        <div className="flex items-center justify-between h-16 sm:h-20">
+          {/* Logo */}
+          <Link href="/" className="flex items-center gap-2 group">
+            <div className="w-10 h-10 bg-gradient-to-r from-rose-400 to-pink-500 rounded-xl flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+              <span className="text-white text-xl">👗</span>
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-gray-800">
+                <span className="text-gradient">Dunni</span>
+              </h1>
+            </div>
+          </Link>
+
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex items-center gap-8">
+            <Link href="/" className="text-sm font-semibold text-gray-700 hover:text-rose-500 transition-colors">
+              Home
+            </Link>
+            <Link href="/menu" className="text-sm font-semibold text-gray-700 hover:text-rose-500 transition-colors">
+              Shop
+            </Link>
+            <Link href="/about" className="text-sm font-semibold text-gray-700 hover:text-rose-500 transition-colors">
+              About
+            </Link>
+            <Link href="/my-orders" className="text-sm font-semibold text-gray-700 hover:text-rose-500 transition-colors">
+              My Orders
+            </Link>
+          </nav>
+
+          {/* Cart & Mobile Menu */}
+          <div className="flex items-center gap-3">
+            <button 
+              onClick={() => setIsOpen(true)} 
+              className="relative p-2 rounded-full hover:bg-rose-50 transition-colors"
+            >
+              <ShoppingBag size={22} className="text-rose-500" />
+              {itemCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[20px] h-5 bg-gradient-to-r from-rose-400 to-pink-500 text-white text-xs font-bold rounded-full flex items-center justify-center px-1.5 shadow-md">
+                  {itemCount}
+                </span>
+              )}
+            </button>
+            
+            <button 
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} 
+              className="md:hidden p-2 rounded-lg hover:bg-rose-50 transition-colors"
+            >
+              {isMobileMenuOpen ? <X size={22} className="text-gray-700" /> : <Menu size={22} className="text-gray-700" />}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Menu */}
+      {isMobileMenuOpen && (
+        <div className="md:hidden bg-white/95 backdrop-blur-md border-b border-rose-100 shadow-lg">
+          <div className="p-4 space-y-2">
+            <Link href="/" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 p-3 rounded-xl hover:bg-rose-50 transition-colors text-gray-700 hover:text-rose-500 font-medium">
+              Home
+            </Link>
+            <Link href="/menu" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 p-3 rounded-xl hover:bg-rose-50 transition-colors text-gray-700 hover:text-rose-500 font-medium">
+              Shop
+            </Link>
+            <Link href="/about" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 p-3 rounded-xl hover:bg-rose-50 transition-colors text-gray-700 hover:text-rose-500 font-medium">
+              About
+            </Link>
+            <Link href="/my-orders" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 p-3 rounded-xl hover:bg-rose-50 transition-colors text-gray-700 hover:text-rose-500 font-medium">
+              My Orders
+            </Link>
+            <div className="pt-2 border-t border-rose-100">
+              <Link href="/menu" className="block w-full py-3 bg-gradient-to-r from-rose-400 to-pink-500 text-white font-semibold rounded-xl text-center hover:shadow-lg transition-all">
+                Shop Now
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+};echo ..
+===== C:\Users\Latitude 7400\Desktop\projects\dunni-distributor\app\components\Hero.tsx 
+'use client';
+
+import { motion } from 'framer-motion';
+import Link from 'next/link';
+import { ArrowRight, ShoppingBag, Star, Truck, Shield, Sparkles } from 'lucide-react';
+
+export const Hero = () => {
+  return (
+    <section className="relative min-h-screen flex items-center pt-24 sm:pt-28 overflow-hidden">
+      {/* Background with fashion pattern */}
+      <div className="absolute inset-0 bg-gradient-to-br from-rose-50 via-white to-pink-50" />
+      
+      {/* Decorative circles */}
+      <div className="absolute top-20 right-10 w-72 h-72 bg-rose-200/30 rounded-full blur-3xl" />
+      <div className="absolute bottom-20 left-10 w-96 h-96 bg-pink-200/20 rounded-full blur-3xl" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-rose-100/10 rounded-full blur-3xl" />
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 w-full relative z-10">
+        <div className="grid lg:grid-cols-2 gap-12 items-center">
+          {/* Left Content */}
+          <motion.div
+            initial={{ opacity: 0, x: -30 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8 }}
+            className="space-y-6 pt-10"
+          >
+            {/* Badge */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm rounded-full px-4 py-2 shadow-lg border border-rose-100"
+            >
+              <Sparkles size={16} className="text-rose-500" />
+              <span className="text-xs font-semibold text-gray-700">New Arrivals</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
+              <span className="text-xs font-medium text-rose-500">Spring/Summer 2026</span>
+            </motion.div>
+
+            {/* Main Heading */}
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="text-4xl sm:text-5xl lg:text-7xl font-bold leading-[1.1]"
+            >
+              <span className="text-gray-800">Elevate Your</span>
+              <br />
+              <span className="bg-gradient-to-r from-rose-400 via-pink-500 to-rose-400 bg-clip-text text-transparent">
+                Style Game
+              </span>
+            </motion.h1>
+
+            {/* Description */}
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+              className="text-lg text-gray-600 max-w-md leading-relaxed"
+            >
+              Discover premium fashion that speaks for you. From elegant dresses to statement accessories — curated just for you.
+            </motion.p>
+
+            {/* CTA Buttons */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.5 }}
+              className="flex flex-col sm:flex-row gap-4"
+            >
+              <Link
+                href="/menu"
+                className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-rose-400 to-pink-500 text-white font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all hover:scale-105"
+              >
+                Shop Now
+                <ShoppingBag size={18} />
+              </Link>
+              <Link
+                href="/about"
+                className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white text-gray-700 font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all hover:scale-105 border border-gray-100"
+              >
+                Our Story
+                <ArrowRight size={18} />
+              </Link>
+            </motion.div>
+
+            {/* Stats */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.6 }}
+              className="flex items-center gap-8 pt-4 flex-wrap"
+            >
+              <div className="flex items-center gap-2">
+                <div className="w-10 h-10 bg-rose-100 rounded-full flex items-center justify-center">
+                  <Truck size={18} className="text-rose-500" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-gray-800">Free Delivery</p>
+                  <p className="text-xs text-gray-500">On orders over ₦50,000</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-10 h-10 bg-rose-100 rounded-full flex items-center justify-center">
+                  <Shield size={18} className="text-rose-500" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-gray-800">Quality Guarantee</p>
+                  <p className="text-xs text-gray-500">100% authentic</p>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Trust Badges */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.7 }}
+              className="flex items-center gap-6 pt-2"
+            >
+              <div className="flex items-center gap-1">
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} size={16} className="text-yellow-400 fill-yellow-400" />
+                ))}
+                <span className="text-sm font-medium text-gray-700 ml-1">4.9/5</span>
+              </div>
+              <span className="text-gray-300">|</span>
+              <span className="text-sm text-gray-600">2,500+ Happy Customers</span>
+            </motion.div>
+          </motion.div>
+
+          {/* Right Content - Fashion Illustration */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            className="relative flex justify-center items-center"
+          >
+            <div className="relative w-full max-w-md aspect-square">
+              {/* Main Fashion Image */}
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="relative">
+                  <div className="w-[280px] h-[280px] sm:w-[380px] sm:h-[380px] bg-gradient-to-br from-rose-100 to-pink-100 rounded-full flex items-center justify-center">
+                    <span className="text-[120px] sm:text-[180px] leading-none">👗</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Floating Cards */}
+              <motion.div
+                animate={{ y: [-10, 10, -10] }}
+                transition={{ duration: 5, repeat: Infinity }}
+                className="absolute top-0 right-0 bg-white/90 backdrop-blur-sm rounded-2xl p-3 shadow-xl border border-rose-100 max-w-[140px]"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 bg-rose-100 rounded-full flex items-center justify-center text-lg">
+                    🛍️
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-gray-800">New Collection</p>
+                    <p className="text-[10px] text-gray-500">50+ styles</p>
+                  </div>
+                </div>
+              </motion.div>
+
+              <motion.div
+                animate={{ y: [10, -10, 10] }}
+                transition={{ duration: 4, repeat: Infinity, delay: 1 }}
+                className="absolute bottom-10 left-0 bg-white/90 backdrop-blur-sm rounded-2xl p-3 shadow-xl border border-rose-100 max-w-[120px]"
+              >
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center text-lg">
+                    ⭐
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-gray-800">4.9/5</p>
+                    <p className="text-[10px] text-gray-500">1.2k reviews</p>
+                  </div>
+                </div>
+              </motion.div>
+
+              <motion.div
+                animate={{ y: [5, -5, 5] }}
+                transition={{ duration: 3.5, repeat: Infinity, delay: 2 }}
+                className="absolute bottom-20 right-0 bg-white/90 backdrop-blur-sm rounded-2xl p-3 shadow-xl border border-rose-100 max-w-[110px]"
+              >
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center text-lg">
+                    💃
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-gray-800">Trendy</p>
+                    <p className="text-[10px] text-gray-500">Affordable</p>
+                  </div>
+                </div>
+              </motion.div>
+
+              {/* Floating Sale Tag */}
+              <motion.div
+                animate={{ 
+                  scale: [1, 1.1, 1],
+                  rotate: [-5, 5, -5]
+                }}
+                transition={{ duration: 3, repeat: Infinity }}
+                className="absolute -top-3 -left-3 bg-gradient-to-r from-rose-500 to-pink-500 text-white px-3 py-1.5 rounded-full shadow-lg"
+              >
+                <span className="text-xs font-bold">🔥 20% OFF</span>
+              </motion.div>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
+};echo ..
+===== C:\Users\Latitude 7400\Desktop\projects\dunni-distributor\app\components\Newsletter.tsx 
+'use client';
+
+import { motion } from 'framer-motion';
+import { Send } from 'lucide-react';
+import { useState } from 'react';
+
+export const Newsletter = () => {
+  const [email, setEmail] = useState('');
+  const [subscribed, setSubscribed] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (email) {
+      setSubscribed(true);
+      setTimeout(() => setSubscribed(false), 3000);
+      setEmail('');
+    }
+  };
+
+  return (
+    <section className="py-20 bg-white">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="bg-gradient-to-r from-rose-50 to-pink-50 rounded-3xl p-8 sm:p-12 text-center border border-rose-100"
+        >
+          <h2 className="text-3xl font-bold text-gray-800 mb-2">
+            Get <span className="text-gradient">10% Off</span>
+          </h2>
+          <p className="text-gray-500 mb-6">
+            Subscribe for exclusive offers and new collection announcements
+          </p>
+
+          <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+            <input
+              type="email"
+              placeholder="Enter your email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="flex-1 px-4 py-3 rounded-xl border border-rose-200 focus:border-rose-400 focus:outline-none transition-colors bg-white text-gray-700 placeholder-gray-500"
+              required
+            />
+            <button
+              type="submit"
+              className="px-6 py-3 bg-gradient-to-r from-rose-400 to-pink-500 text-white font-semibold rounded-xl hover:shadow-lg transition-all flex items-center justify-center gap-2"
+            >
+              <Send size={18} />
+              Subscribe
+            </button>
+          </form>
+
+          {subscribed && (
+            <motion.p
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-green-500 text-sm mt-3"
+            >
+              ✅ Subscribed successfully! Check your email.
+            </motion.p>
+          )}
+        </motion.div>
+      </div>
+    </section>
+  );
+};echo ..
+===== C:\Users\Latitude 7400\Desktop\projects\dunni-distributor\app\components\ProductCard.tsx 
+'use client';
+
+import { motion } from 'framer-motion';
+import { Plus, Minus } from 'lucide-react';
+import { useState } from 'react';
+import { useCart } from '@/app/providers/CartProvider';
+
+interface ProductCardProps {
+  id: string;
+  name: string;
+  description: string;
+  image: string;
+  price: number;
+  sizes?: string[];  // Make optional with default
+  colors?: string[];
+  index?: number;
+}
+
+export const ProductCard = ({ 
+  id, 
+  name, 
+  description, 
+  image, 
+  price, 
+  sizes = ['M'],  // Default sizes if none provided
+  colors, 
+  index = 0 
+}: ProductCardProps) => {
+  const [selectedSize, setSelectedSize] = useState(sizes?.[0] || 'M');
+  const { addItem } = useCart();
+
+  const handleAdd = () => {
+    addItem(name, selectedSize, price || 0, '👗');
+  };
+
+  // Handle missing data
+  const displayPrice = price || 0;
+  const displayName = name || 'Unnamed Product';
+  const displayDescription = description || 'No description available';
+  const displayImage = image || '/images/placeholder.jpg';
+  const displaySizes = Array.isArray(sizes) && sizes.length > 0 ? sizes : ['M'];
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ delay: index * 0.1 }}
+      whileHover={{ y: -8 }}
+      className="group bg-white rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 border border-rose-100"
+    >
+      <div className="relative h-64 bg-gradient-to-br from-rose-50 to-pink-50 overflow-hidden">
+        <img
+          src={displayImage}
+          alt={displayName}
+          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+          onError={(e) => {
+            e.currentTarget.src = '/images/placeholder.jpg';
+          }}
+        />
+        <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm text-rose-500 text-xs font-bold px-3 py-1 rounded-full shadow-md">
+          {colors && colors.length > 0 ? `${colors.length} Colors` : 'New'}
+        </div>
+      </div>
+
+      <div className="p-5">
+        <h3 className="text-lg font-bold text-gray-800 group-hover:text-rose-500 transition-colors">
+          {displayName}
+        </h3>
+        <p className="text-sm text-gray-500 mt-1 line-clamp-2">{displayDescription}</p>
+
+        <div className="flex gap-2 mt-4 flex-wrap">
+          {displaySizes.map((size) => (
+            <button
+              key={size}
+              onClick={() => setSelectedSize(size)}
+              className={`px-3 py-1 rounded-full text-xs font-medium transition-all ${
+                selectedSize === size
+                  ? 'bg-rose-400 text-white shadow-md'
+                  : 'bg-rose-50 text-gray-600 hover:bg-rose-100'
+              }`}
+            >
+              {size}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center justify-between mt-4 pt-4 border-t border-rose-100">
+          <span className="text-2xl font-bold text-rose-500">
+            ₦{displayPrice.toLocaleString()}
+          </span>
+          <button
+            onClick={handleAdd}
+            className="px-4 py-2 bg-rose-500 text-white rounded-full hover:bg-rose-600 transition-colors flex items-center gap-2 shadow-md"
+          >
+            <Plus size={16} />
+            Add to Cart
+          </button>
+        </div>
+      </div>
+    </motion.div>
+  );
+};echo ..
+===== C:\Users\Latitude 7400\Desktop\projects\dunni-distributor\app\components\admin\AdminSidebar.tsx 
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { 
+  LayoutDashboard, 
+  Package, 
+  ShoppingBag, 
+  Plus, 
+  List, 
+  Users, 
+  Settings, 
+  LogOut,
+  Menu,
+  X
+} from 'lucide-react';
+import { useState } from 'react';
+
+interface AdminSidebarProps {
+  onLogout: () => void;
+}
+
+export const AdminSidebar = ({ onLogout }: AdminSidebarProps) => {
+  const pathname = usePathname();
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
+
+  const navItems = [
+    { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { href: '/admin-products', label: 'Add Product', icon: Plus },
+    { href: '/admin-products/list', label: 'All Products', icon: List },
+    { href: '/admin-orders', label: 'Orders', icon: ShoppingBag },
+    { href: '/admin/categories', label: 'Categories', icon: Package },
+    { href: '/admin/customers', label: 'Customers', icon: Users },
+    { href: '/admin/settings', label: 'Settings', icon: Settings },
+  ];
+
+  const isActive = (path: string) => {
+    return pathname === path || pathname?.startsWith(path + '/');
+  };
+
+  return (
+    <>
+      {/* Mobile Toggle */}
+      <button
+        onClick={() => setIsMobileOpen(!isMobileOpen)}
+        className="lg:hidden fixed top-20 left-4 z-50 p-2 bg-white rounded-xl shadow-md border border-gray-200"
+      >
+        {isMobileOpen ? <X size={20} /> : <Menu size={20} />}
+      </button>
+
+      {/* Sidebar */}
+      <aside className={`fixed top-0 left-0 h-full w-64 bg-white border-r border-gray-200 z-40 transition-transform duration-300 pt-20 ${
+        isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+      }`}>
+        <nav className="p-4 space-y-1">
+          {navItems.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setIsMobileOpen(false)}
+              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-colors ${
+                isActive(item.href)
+                  ? 'bg-rose-50 text-rose-500'
+                  : 'text-gray-600 hover:bg-gray-50'
+              }`}
+            >
+              <item.icon size={18} />
+              <span className="font-medium">{item.label}</span>
+            </Link>
+          ))}
+          
+          <div className="border-t border-gray-200 mt-4 pt-4">
+            <button
+              onClick={onLogout}
+              className="flex items-center gap-3 px-4 py-3 w-full rounded-xl text-red-500 hover:bg-red-50 transition-colors"
+            >
+              <LogOut size={18} />
+              <span className="font-medium">Logout</span>
+            </button>
+          </div>
+        </nav>
+      </aside>
+    </>
+  );
+};echo ..
+===== C:\Users\Latitude 7400\Desktop\projects\dunni-distributor\app\data\products.ts 
+export const sizes = [
+  { id: '330ml', label: '330ml', price: 5000 },
+  { id: '550ml', label: '550ml', price: 8000 },
+  { id: '1.2L', label: '1.2L', price: 16000 }
+];
+
+export const products = [
+  {
+    id: 'loaded',
+    name: 'Loaded Ice Cream',
+    description: 'Cookies & chocolate chunks',
+    emoji: '🍪',
+    image: '/images/loaded-1.2l.jpg',
+    sizes: sizes,
+  },
+  {
+    id: 'oreo',
+    name: 'Oreos & Cream',
+    description: 'Just Oreos',
+    emoji: '🍫',
+    image: '/images/oreo-1.2l.jpg',
+    sizes: sizes,
+  },
+  {
+    id: 'vanilla',
+    name: 'Plain Vanilla',
+    description: 'Classic vanilla',
+    emoji: '🍦',
+    image: '/images/vanilla-1.2l.jpg',
+    sizes: sizes,
+  },
+  {
+    id: 'chocolate',
+    name: 'Plain Chocolate',
+    description: 'Rich chocolate',
+    emoji: '🍫',
+    image: '/images/chocolate-1.2l.jpg',
+    sizes: sizes,
+  },
+  {
+    id: 'loaded-chocolate',
+    name: 'Loaded Chocolate',
+    description: 'Cookies & chocolate chunks',
+    emoji: '🍪',
+    image: '/images/chocolate-loaded-1.2l.jpg',
+    sizes: sizes,
+  }
+];echo ..
+===== C:\Users\Latitude 7400\Desktop\projects\dunni-distributor\app\lib\firebase.ts 
+import { initializeApp, getApps } from 'firebase/app';
+import { getFirestore } from 'firebase/firestore';
+import { getStorage } from 'firebase/storage';
+
+const firebaseConfig = {
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID
+};
+
+let app;
+if (!getApps().length) {
+  app = initializeApp(firebaseConfig);
+} else {
+  app = getApps()[0];
+}
+
+export const db = getFirestore(app);
+export const storage = getStorage(app);echo ..
+===== C:\Users\Latitude 7400\Desktop\projects\dunni-distributor\app\menu\page.tsx 
+'use client';
+
+import { useState, useEffect } from 'react';
+import { Header } from '@/app/components/Header';
+import { Footer } from '@/app/components/Footer';
+import { CartDrawer } from '@/app/components/CartDrawer';
+import { ProductCard } from '@/app/components/ProductCard';
+import { getProducts } from '@/app/services/productService';
+
+export default function MenuPage() {
+  const [products, setProducts] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      const result = await getProducts();
+      if (result.success) {
+        // Ensure each product has default values
+        const productsWithDefaults = (result.products || []).map((p: any) => ({
+          ...p,
+          sizes: Array.isArray(p.sizes) ? p.sizes : ['M'],
+          colors: Array.isArray(p.colors) ? p.colors : [],
+          price: p.price || 0,
+          inStock: p.inStock !== undefined ? p.inStock : true,
+        }));
+        setProducts(productsWithDefaults);
+      }
+      setLoading(false);
+    };
+    fetchProducts();
+  }, []);
+
+  return (
+    <>
+      <Header />
+      <main className="pt-24 pb-20 bg-gradient-to-b from-rose-50 to-white min-h-screen">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="text-center mb-12">
+            <h1 className="text-4xl font-bold text-gray-800">
+              Our <span className="text-gradient">Collection</span>
+            </h1>
+            <p className="text-gray-500 mt-2">Premium fashion for every occasion</p>
+          </div>
+          
+          {loading ? (
+            <div className="text-center py-12">
+              <p className="text-gray-500">Loading products...</p>
+            </div>
+          ) : products.length === 0 ? (
+            <div className="text-center py-12">
+              <p className="text-gray-500">No products yet. Check back soon!</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {products.map((product, index) => (
+                <ProductCard key={product.id || index} {...product} index={index} />
+              ))}
+            </div>
+          )}
+        </div>
+      </main>
+      <Footer />
+      <CartDrawer />
+    </>
+  );
+}echo ..
+===== C:\Users\Latitude 7400\Desktop\projects\dunni-distributor\app\my-orders\page.tsx 
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { Header } from '@/app/components/Header';
+import { Footer } from '@/app/components/Footer';
+import { db } from '@/app/lib/firebase';
+import { collection, getDocs } from 'firebase/firestore';
+
+export default function MyOrdersPage() {
+  const [orders, setOrders] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [searched, setSearched] = useState(false);
+  const [error, setError] = useState('');
+
+  const searchOrders = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!searchTerm.trim()) {
+      setError('Please enter an order number or email');
+      return;
+    }
+    
+    setError('');
+    setLoading(true);
+    setSearched(true);
+    
+    try {
+      const searchLower = searchTerm.trim().toLowerCase();
+      let ordersList: any[] = [];
+      
+      // Fetch all orders and filter (case insensitive)
+      const querySnapshot = await getDocs(collection(db, 'orders'));
+      querySnapshot.forEach((doc) => {
+        const data = doc.data();
+        const orderNumber = data.orderNumber || '';
+        const email = data.customer?.email || '';
+        const phone = data.customer?.phone || '';
+        
+        if (
+          orderNumber.toLowerCase() === searchLower ||
+          email.toLowerCase() === searchLower ||
+          phone === searchTerm.trim()
+        ) {
+          ordersList.push({ id: doc.id, ...data });
+        }
+      });
+      
+      setOrders(ordersList);
+    } catch (error) {
+      console.error('Error fetching orders:', error);
+      setError('Failed to search orders. Please try again.');
+    }
+    setLoading(false);
+  };
+
+  return (
+    <>
+      <Header />
+      <main className="pt-24 pb-20 min-h-screen bg-gradient-to-b from-rose-50 to-white">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6">
+          <h1 className="text-3xl font-bold text-gray-800 mb-6">My Orders</h1>
+          
+          <div className="bg-white rounded-3xl p-6 shadow-md border border-rose-100 mb-6">
+            <p className="text-gray-700 font-medium mb-4">Find your orders:</p>
+            <form onSubmit={searchOrders} className="flex flex-col sm:flex-row gap-3">
+              <input
+                type="text"
+                placeholder="Enter order number (JOI-XXXX) or email"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="flex-1 px-4 py-3 rounded-xl border border-gray-300 focus:border-rose-400 focus:outline-none transition-colors text-gray-700 placeholder-gray-500"
+                required
+              />
+              <button
+                type="submit"
+                className="px-6 py-3 bg-rose-500 text-white font-semibold rounded-xl hover:bg-rose-600 transition-colors whitespace-nowrap"
+              >
+                Find Orders
+              </button>
+            </form>
+            {error && (
+              <p className="text-red-500 text-sm mt-2">{error}</p>
+            )}
+            <p className="text-xs text-gray-400 mt-2">
+              💡 Search by Order Number (e.g., JOI-1234) or your email address
+            </p>
+          </div>
+
+          {searched && (
+            <div className="bg-white rounded-3xl p-6 shadow-md border border-rose-100">
+              <h2 className="font-semibold text-gray-700 mb-4">
+                {loading ? 'Searching...' : `${orders.length} order(s) found`}
+              </h2>
+              
+              {loading ? (
+                <p className="text-gray-500">Loading orders...</p>
+              ) : orders.length === 0 ? (
+                <div className="text-center py-8">
+                  <p className="text-gray-600">No orders found</p>
+                  <p className="text-sm text-gray-500 mt-1">
+                    Check your order number or email and try again
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {orders.map((order) => (
+                    <div key={order.id} className="border border-gray-200 rounded-2xl p-4 hover:shadow-md transition-shadow">
+                      <div className="flex flex-wrap justify-between items-start gap-2">
+                        <div>
+                          <Link href={`/order/${order.orderNumber}`} className="font-bold text-rose-500 hover:underline">
+                            {order.orderNumber}
+                          </Link>
+                          <p className="text-sm text-gray-500">
+                            {order.createdAt?.toDate?.() ? order.createdAt.toDate().toLocaleDateString() : 'N/A'}
+                          </p>
+                          <p className="text-sm text-gray-600 mt-1">
+                            {order.items?.length || 0} items
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-bold text-gray-800">₦{(order.total || 0).toLocaleString()}</p>
+                          <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                            order.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
+                            order.status === 'processing' ? 'bg-blue-100 text-blue-700' :
+                            order.status === 'completed' ? 'bg-green-100 text-green-700' :
+                            'bg-gray-100 text-gray-700'
+                          }`}>
+                            {order.status || 'pending'}
+                          </span>
+                        </div>
+                      </div>
+                      <Link
+                        href={`/order/${order.orderNumber}`}
+                        className="inline-block mt-3 text-sm text-rose-500 hover:text-rose-600 transition-colors font-medium"
+                      >
+                        🔍 View Order →
+                      </Link>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </main>
+      <Footer />
+    </>
+  );
+}echo ..
+===== C:\Users\Latitude 7400\Desktop\projects\dunni-distributor\app\order\[id]\page.tsx 
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useParams } from 'next/navigation';
+import Link from 'next/link';
+import { db } from '@/app/lib/firebase';
+import { collection, getDocs } from 'firebase/firestore';
+import { Header } from '@/app/components/Header';
+import { Footer } from '@/app/components/Footer';
+import { CheckCircle, Package, Truck, Clock, XCircle, ArrowLeft } from 'lucide-react';
+
+const statusSteps = [
+  { id: 'pending', label: 'Order Placed', icon: Clock, color: 'text-yellow-500' },
+  { id: 'processing', label: 'Processing', icon: Package, color: 'text-blue-500' },
+  { id: 'completed', label: 'Completed', icon: CheckCircle, color: 'text-green-500' },
+  { id: 'cancelled', label: 'Cancelled', icon: XCircle, color: 'text-red-500' }
+];
+
+export default function OrderTrackingPage() {
+  const params = useParams();
+  const orderNumber = params.id as string;
+  const [order, setOrder] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const fetchOrder = async () => {
+      try {
+        console.log('Searching for order:', orderNumber);
+        
+        const q = collection(db, 'orders');
+        const querySnapshot = await getDocs(q);
+        let foundOrder = null;
+        
+        querySnapshot.forEach((doc) => {
+          const data = doc.data();
+          if (data.orderNumber && data.orderNumber.toLowerCase() === orderNumber.toLowerCase()) {
+            foundOrder = { id: doc.id, ...data };
+          }
+        });
+        
+        if (foundOrder) {
+          console.log('Order found:', foundOrder);
+          setOrder(foundOrder);
+        } else {
+          setError('Order not found');
+        }
+      } catch (err) {
+        console.error('Error fetching order:', err);
+        setError('Failed to load order');
+      }
+      setLoading(false);
+    };
+
+    if (orderNumber) {
+      fetchOrder();
+    }
+  }, [orderNumber]);
+
+  if (loading) {
+    return (
+      <>
+        <Header />
+        <main className="pt-24 pb-20 min-h-screen bg-gradient-to-b from-pink-50 to-white flex items-center justify-center">
+          <div className="text-center">
+            <div className="animate-spin text-4xl mb-4">⏳</div>
+            <p className="text-gray-700">Loading order...</p>
+          </div>
+        </main>
+        <Footer />
+      </>
+    );
+  }
+
+  if (error || !order) {
+    return (
+      <>
+        <Header />
+        <main className="pt-24 pb-20 min-h-screen bg-gradient-to-b from-pink-50 to-white flex items-center justify-center">
+          <div className="text-center">
+            <div className="text-6xl mb-4">🔍</div>
+            <h2 className="text-2xl font-bold text-gray-800">Order Not Found</h2>
+            <p className="text-gray-600 mt-2">Please check your order number</p>
+            <Link href="/" className="inline-block mt-4 text-pink-500 hover:text-pink-600 transition-colors font-medium">
+              Back to Home
+            </Link>
+          </div>
+        </main>
+        <Footer />
+      </>
+    );
+  }
+
+  const currentStatusIndex = statusSteps.findIndex(s => s.id === order.status);
+
+  return (
+    <>
+      <Header />
+      <main className="pt-24 pb-20 min-h-screen bg-gradient-to-b from-pink-50 to-white">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6">
+          <Link href="/" className="inline-flex items-center gap-2 text-pink-500 hover:text-pink-600 transition-colors mb-6 font-medium">
+            <ArrowLeft size={20} />
+            Back to Home
+          </Link>
+          
+          <div className="bg-white rounded-3xl p-8 shadow-md border border-pink-100">
+            <div className="text-center mb-8">
+              <h1 className="text-3xl font-bold text-gray-800">Order Tracking</h1>
+              <p className="text-gray-600 font-medium">Order #{order.orderNumber}</p>
+            </div>
+            
+            {/* Status Timeline */}
+            <div className="relative mb-8">
+              <div className="absolute left-1/2 top-0 bottom-0 w-1 bg-gray-300 transform -translate-x-1/2" />
+              {statusSteps.map((step, index) => {
+                const isCompleted = index <= currentStatusIndex;
+                const isCurrent = index === currentStatusIndex;
+                const Icon = step.icon;
+                
+                return (
+                  <div key={step.id} className="relative flex items-center mb-8 last:mb-0">
+                    <div className="flex-1 text-right pr-8">
+                      <p className={`font-semibold ${isCompleted ? 'text-gray-800' : 'text-gray-400'}`}>
+                        {step.label}
+                      </p>
+                      {isCurrent && (
+                        <p className="text-xs text-pink-500 font-medium">Current Status</p>
+                      )}
+                    </div>
+                    <div className="relative z-10">
+                      <div className={`w-12 h-12 rounded-full flex items-center justify-center border-4 ${
+                        isCompleted
+                          ? 'border-pink-500 bg-pink-100'
+                          : 'border-gray-300 bg-white'
+                      }`}>
+                        <Icon size={20} className={isCompleted ? step.color : 'text-gray-400'} />
+                      </div>
+                    </div>
+                    <div className="flex-1 pl-8">
+                      <p className={`text-sm font-medium ${isCompleted ? 'text-gray-700' : 'text-gray-400'}`}>
+                        {isCompleted ? 'Completed' : 'Pending'}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            
+            {/* Order Details */}
+            <div className="border-t border-pink-100 pt-6">
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <p className="text-sm text-gray-500 font-medium">Customer</p>
+                  <p className="font-semibold text-gray-800">{order.customer?.name || 'N/A'}</p>
+                  <p className="text-sm text-gray-700">{order.customer?.phone || 'N/A'}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-gray-500 font-medium">Delivery</p>
+                  <p className="font-semibold text-gray-800 capitalize">{order.delivery?.method || 'N/A'}</p>
+                  {order.delivery?.address && (
+                    <p className="text-sm text-gray-700">{order.delivery.address}</p>
+                  )}
+                </div>
+              </div>
+              
+              <div className="mt-4">
+                <p className="text-sm text-gray-500 font-medium mb-2">Items</p>
+                <div className="space-y-1 bg-gray-50 rounded-xl p-3">
+                  {order.items?.map((item: any, index: number) => (
+                    <div key={index} className="flex justify-between text-sm py-1 border-b border-gray-200 last:border-0">
+                      <span className="text-gray-700 font-medium">{item.emoji} {item.name} ({item.size}) ×{item.quantity}</span>
+                      <span className="font-semibold text-gray-800">₦{(item.price * item.quantity).toLocaleString()}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              
+              <div className="flex justify-between mt-4 pt-4 border-t border-pink-100">
+                <span className="font-bold text-gray-800">Total</span>
+                <span className="text-2xl font-bold text-pink-500">₦{order.total?.toLocaleString() || '0'}</span>
+              </div>
+              
+              {order.notes && (
+                <div className="mt-4 bg-pink-50 rounded-xl p-3">
+                  <p className="text-sm text-gray-500 font-medium">Notes</p>
+                  <p className="text-sm text-gray-700">{order.notes}</p>
+                </div>
+              )}
+              
+              <div className="mt-6 flex gap-3">
+                <a
+                  href={`https://wa.me/2348163126734?text=${encodeURIComponent(
+                    `Hi, I'm checking on my order #${order.orderNumber}`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 py-3 bg-gradient-to-r from-pink-400 to-rose-400 text-white font-semibold rounded-xl hover:shadow-lg transition-all text-center"
+                >
+                  Contact Support
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </>
+  );
+}echo ..
+===== C:\Users\Latitude 7400\Desktop\projects\dunni-distributor\app\providers\CartProvider.tsx 
+'use client';
+
+import { createContext, useContext, useState, useEffect } from 'react';
+
+interface CartItem {
+  id: string;
+  name: string;
+  size: string;
+  price: number;
+  quantity: number;
+  emoji: string;
+}
+
+interface CartContextType {
+  items: CartItem[];
+  addItem: (name: string, size: string, price: number, emoji: string) => void;
+  removeItem: (id: string) => void;
+  updateQuantity: (id: string, quantity: number) => void;
+  clearCart: () => void;
+  total: number;
+  itemCount: number;
+  isOpen: boolean;
+  setIsOpen: (open: boolean) => void;
+}
+
+const CartContext = createContext<CartContextType | undefined>(undefined);
+
+export function CartProvider({ children }: { children: React.ReactNode }) {
+  const [items, setItems] = useState<CartItem[]>([]);
+  const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    const saved = localStorage.getItem('cart');
+    if (saved) {
+      try {
+        setItems(JSON.parse(saved));
+      } catch (e) {}
+    }
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem('cart', JSON.stringify(items));
+  }, [items]);
+
+  const addItem = (name: string, size: string, price: number, emoji: string) => {
+    const id = `${name}-${size}`;
+    setItems(prev => {
+      const existing = prev.find(item => item.name === name && item.size === size);
+      if (existing) {
+        return prev.map(item => 
+          item.name === name && item.size === size 
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        );
+      }
+      return [...prev, { id, name, size, price, quantity: 1, emoji }];
+    });
+    setIsOpen(true);
+  };
+
+  const removeItem = (id: string) => {
+    setItems(prev => prev.filter(item => item.id !== id));
+  };
+
+  const updateQuantity = (id: string, quantity: number) => {
+    if (quantity === 0) {
+      removeItem(id);
+      return;
+    }
+    setItems(prev => 
+      prev.map(item => item.id === id ? { ...item, quantity } : item)
+    );
+  };
+
+  const clearCart = () => {
+    setItems([]);
+    localStorage.removeItem('cart');
+  };
+
+  const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
+
+  return (
+    <CartContext.Provider value={{
+      items,
+      addItem,
+      removeItem,
+      updateQuantity,
+      clearCart,
+      total,
+      itemCount,
+      isOpen,
+      setIsOpen
+    }}>
+      {children}
+    </CartContext.Provider>
+  );
+}
+
+export function useCart() {
+  const context = useContext(CartContext);
+  if (!context) {
+    throw new Error('useCart must be used within a CartProvider');
+  }
+  return context;
+}echo ..
+===== C:\Users\Latitude 7400\Desktop\projects\dunni-distributor\app\services\orderService.ts 
+import { db } from '@/app/lib/firebase';
+import { 
+  collection, 
+  addDoc, 
+  getDocs, 
+  query, 
+  orderBy, 
+  doc, 
+  updateDoc,
+  Timestamp 
+} from 'firebase/firestore';
+
+export interface Order {
+  id?: string;
+  orderNumber: string;
+  customer: {
+    name: string;
+    phone: string;
+    email: string;
+    address: string;
+  };
+  items: {
+    name: string;
+    size: string;
+    quantity: number;
+    price: number;
+    emoji: string;
+  }[];
+  total: number;
+  paymentReference: string;
+  status: 'pending' | 'processing' | 'completed' | 'cancelled';
+  notes?: string;
+  createdAt?: any;
+}
+
+export const saveOrder = async (orderData: Omit<Order, 'id' | 'createdAt'>) => {
+  try {
+    const docRef = await addDoc(collection(db, 'orders'), {
+      ...orderData,
+      createdAt: Timestamp.now()
+    });
+    return { success: true, id: docRef.id };
+  } catch (error: any) {
+    console.error('Error saving order:', error);
+    return { success: false, error: error.message };
+  }
+};
+
+export const getOrders = async () => {
+  try {
+    const q = query(collection(db, 'orders'), orderBy('createdAt', 'desc'));
+    const querySnapshot = await getDocs(q);
+    const orders: Order[] = [];
+    querySnapshot.forEach((doc) => {
+      orders.push({ id: doc.id, ...doc.data() } as Order);
+    });
+    return { success: true, orders };
+  } catch (error: any) {
+    return { success: false, orders: [], error: error.message };
+  }
+};
+
+export const updateOrderStatus = async (orderId: string, status: string) => {
+  try {
+    const orderRef = doc(db, 'orders', orderId);
+    await updateDoc(orderRef, { status });
+    return { success: true };
+  } catch (error: any) {
+    return { success: false, error: error.message };
+  }
+};echo ..
+===== C:\Users\Latitude 7400\Desktop\projects\dunni-distributor\app\services\productService.ts 
+import { db } from '@/app/lib/firebase';
+import { 
+  collection, 
+  addDoc, 
+  getDocs, 
+  doc, 
+  updateDoc, 
+  deleteDoc,
+  query,
+  orderBy,
+  Timestamp 
+} from 'firebase/firestore';
+
+export interface Product {
+  id?: string;
+  name: string;
+  category: string;
+  price: number;
+  description: string;
+  image: string;
+  sizes: string[];
+  colors: string[];
+  inStock: boolean;
+  featured: boolean;
+  createdAt?: any;
+}
+
+export const getProducts = async () => {
+  try {
+    const q = query(collection(db, 'products'), orderBy('createdAt', 'desc'));
+    const snapshot = await getDocs(q);
+    const products: Product[] = [];
+    snapshot.forEach((doc) => {
+      const data = doc.data();
+      products.push({ 
+        id: doc.id, 
+        ...data,
+        price: data.price || 0,
+        sizes: Array.isArray(data.sizes) ? data.sizes : [],
+        colors: Array.isArray(data.colors) ? data.colors : []
+      } as Product);
+    });
+    return { success: true, products };
+  } catch (error) {
+    return { success: false, products: [], error };
+  }
+};
+
+export const addProduct = async (productData: Omit<Product, 'id' | 'createdAt'>) => {
+  try {
+    const docRef = await addDoc(collection(db, 'products'), {
+      ...productData,
+      createdAt: Timestamp.now()
+    });
+    return { success: true, id: docRef.id };
+  } catch (error) {
+    return { success: false, error };
+  }
+};
+
+export const deleteProduct = async (id: string) => {
+  try {
+    await deleteDoc(doc(db, 'products', id));
+    return { success: true };
+  } catch (error) {
+    return { success: false, error };
+  }
+};echo ..
+===== C:\Users\Latitude 7400\Desktop\projects\dunni-distributor\app\services\uploadService.ts 
+export const uploadImage = async (file: File): Promise<string> => {
+  try {
+    const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+    
+    if (!cloudName) {
+      throw new Error('Cloudinary cloud name is missing');
+    }
+
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('upload_preset', 'dunni_products');
+
+    const response = await fetch(
+      `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
+      { method: 'POST', body: formData }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error?.message || 'Upload failed');
+    }
+
+    return data.secure_url;
+  } catch (error: any) {
+    console.error('Upload error:', error);
+    throw error;
+  }
+};echo ..

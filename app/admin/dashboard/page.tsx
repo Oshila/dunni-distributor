@@ -6,7 +6,14 @@ import Link from 'next/link';
 import { getProducts } from '@/app/services/productService';
 import { getOrders } from '@/app/services/orderService';
 import { AdminSidebar } from '@/app/components/admin/AdminSidebar';
-import { Package, ShoppingBag, Plus, Users, TrendingUp, ArrowRight } from 'lucide-react';
+import { Package, ShoppingBag, Plus, Clock, TrendingUp, ArrowRight, List } from 'lucide-react';
+
+const STATUS_TONE: Record<string, string> = {
+  pending: 'bg-amber-50 text-amber-700 border-amber-200',
+  processing: 'bg-blue-50 text-blue-700 border-blue-200',
+  completed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  cancelled: 'bg-ink-100 text-ink-600 border-ink-200',
+};
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -16,8 +23,9 @@ export default function AdminDashboard() {
     products: 0,
     orders: 0,
     revenue: 0,
-    pendingOrders: 0
+    pendingOrders: 0,
   });
+  const [recentOrders, setRecentOrders] = useState<any[]>([]);
 
   useEffect(() => {
     const auth = localStorage.getItem('adminAuth');
@@ -32,17 +40,17 @@ export default function AdminDashboard() {
   const fetchStats = async () => {
     setLoading(true);
     try {
-      const products = await getProducts();
-      const orders = await getOrders();
-      
+      const [products, orders] = await Promise.all([getProducts(), getOrders()]);
+      const orderList = orders.success ? orders.orders : [];
       setStats({
         products: products.success ? products.products.length : 0,
-        orders: orders.success ? orders.orders.length : 0,
-        revenue: orders.success ? orders.orders.reduce((sum, o) => sum + (o.total || 0), 0) : 0,
-        pendingOrders: orders.success ? orders.orders.filter((o: any) => o.status === 'pending').length : 0
+        orders: orderList.length,
+        revenue: orderList.reduce((sum, o) => sum + (o.total || 0), 0),
+        pendingOrders: orderList.filter((o: any) => o.status === 'pending').length,
       });
-    } catch (error) {
-      console.error('Error fetching stats:', error);
+      setRecentOrders(orderList.slice(0, 5));
+    } catch {
+      // leave zeros
     }
     setLoading(false);
   };
@@ -52,150 +60,142 @@ export default function AdminDashboard() {
     router.push('/admin');
   };
 
-  if (!isAuthenticated) {
-    return null;
-  }
+  if (!isAuthenticated) return null;
 
-  // Quick action cards for dashboard
+  const statCards = [
+    { label: 'Products', value: stats.products, icon: Package, tone: 'text-ink-700 bg-ink-100' },
+    { label: 'Orders', value: stats.orders, icon: ShoppingBag, tone: 'text-ink-700 bg-ink-100' },
+    { label: 'Revenue', value: `₦${stats.revenue.toLocaleString()}`, icon: TrendingUp, tone: 'text-emerald-700 bg-emerald-50' },
+    { label: 'Pending orders', value: stats.pendingOrders, icon: Clock, tone: 'text-amber-700 bg-amber-50' },
+  ];
+
   const quickActions = [
-    { 
-      title: 'Add Product', 
-      description: 'Add a new product to your store',
-      icon: Plus,
-      href: '/admin-products',
-      color: 'rose'
-    },
-    { 
-      title: 'View Orders', 
-      description: 'Manage and update orders',
-      icon: ShoppingBag,
-      href: '/admin-orders',
-      color: 'blue'
-    },
-    { 
-      title: 'All Products', 
-      description: 'View and manage your products',
-      icon: Package,
-      href: '/admin-products/list',
-      color: 'green'
-    },
-    { 
-      title: 'Categories', 
-      description: 'Manage product categories',
-      icon: Package,
-      href: '/admin/categories',
-      color: 'purple'
-    },
+    { title: 'Add product', description: 'Create a new listing', icon: Plus, href: '/admin-products' },
+    { title: 'All products', description: 'Edit or remove listings', icon: List, href: '/admin-products/list' },
+    { title: 'Orders', description: 'Update order status', icon: ShoppingBag, href: '/admin-orders' },
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-canvas">
       <AdminSidebar onLogout={handleLogout} />
 
-      {/* Main Content */}
       <main className="lg:ml-64 p-6">
         <div className="max-w-6xl mx-auto">
-          {/* Header */}
-          <div className="flex justify-between items-center mb-8">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-800">📊 Dashboard</h1>
-              <p className="text-gray-500">Welcome back, Admin</p>
-            </div>
+          <div className="mb-8">
+            <h1 className="text-2xl font-semibold text-ink-900">Dashboard</h1>
+            <p className="mt-1 text-sm text-ink-500">Store overview and recent activity.</p>
           </div>
 
           {/* Stats */}
-          {!loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-              <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-                <div className="flex items-center gap-3">
-                  <div className="p-3 bg-rose-100 rounded-xl"><Package size={20} className="text-rose-500" /></div>
-                  <div>
-                    <p className="text-sm text-gray-500">Total Products</p>
-                    <p className="text-2xl font-bold text-gray-800">{stats.products}</p>
-                  </div>
+          {loading ? (
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="bg-surface rounded-xl border border-border p-5">
+                  <div className="h-4 w-20 bg-ink-100 rounded animate-pulse" />
+                  <div className="h-7 w-24 bg-ink-100 rounded mt-3 animate-pulse" />
                 </div>
-              </div>
-              <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-                <div className="flex items-center gap-3">
-                  <div className="p-3 bg-blue-100 rounded-xl"><ShoppingBag size={20} className="text-blue-500" /></div>
-                  <div>
-                    <p className="text-sm text-gray-500">Total Orders</p>
-                    <p className="text-2xl font-bold text-gray-800">{stats.orders}</p>
-                  </div>
-                </div>
-              </div>
-              <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-                <div className="flex items-center gap-3">
-                  <div className="p-3 bg-green-100 rounded-xl"><TrendingUp size={20} className="text-green-500" /></div>
-                  <div>
-                    <p className="text-sm text-gray-500">Total Revenue</p>
-                    <p className="text-2xl font-bold text-rose-500">₦{stats.revenue.toLocaleString()}</p>
-                  </div>
-                </div>
-              </div>
-              <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-                <div className="flex items-center gap-3">
-                  <div className="p-3 bg-yellow-100 rounded-xl"><Users size={20} className="text-yellow-500" /></div>
-                  <div>
-                    <p className="text-sm text-gray-500">Pending Orders</p>
-                    <p className="text-2xl font-bold text-yellow-500">{stats.pendingOrders}</p>
-                  </div>
-                </div>
-              </div>
+              ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-              {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 animate-pulse">
-                  <div className="h-10 bg-gray-200 rounded-xl" />
-                  <div className="h-6 bg-gray-200 rounded mt-2" />
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+              {statCards.map((s) => (
+                <div key={s.label} className="bg-surface rounded-xl border border-border p-5">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-medium text-ink-500 uppercase tracking-wide">
+                      {s.label}
+                    </p>
+                    <span className={`p-1.5 rounded-md ${s.tone}`}>
+                      <s.icon size={14} />
+                    </span>
+                  </div>
+                  <p className="mt-3 text-2xl font-semibold text-ink-900 tabular-nums">
+                    {s.value}
+                  </p>
                 </div>
               ))}
             </div>
           )}
 
-          {/* Quick Actions */}
-          <h2 className="text-xl font-semibold text-gray-800 mb-4">Quick Actions</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            {quickActions.map((action) => {
-              const Icon = action.icon;
-              const colorClasses = {
-                rose: 'bg-rose-100 text-rose-500 hover:bg-rose-200',
-                blue: 'bg-blue-100 text-blue-500 hover:bg-blue-200',
-                green: 'bg-green-100 text-green-500 hover:bg-green-200',
-                purple: 'bg-purple-100 text-purple-500 hover:bg-purple-200',
-              };
-              
-              return (
-                <Link
-                  key={action.title}
-                  href={action.href}
-                  className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-all group"
-                >
-                  <div className={`p-3 rounded-xl ${colorClasses[action.color as keyof typeof colorClasses]} w-fit mb-3`}>
-                    <Icon size={20} />
+          {/* Quick actions */}
+          <h2 className="text-sm font-semibold text-ink-900 uppercase tracking-wide mb-3">
+            Quick actions
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+            {quickActions.map((a) => (
+              <Link
+                key={a.href}
+                href={a.href}
+                className="group bg-surface rounded-xl border border-border p-5 hover:border-brand-200 hover:shadow-soft transition-all"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="p-2 rounded-lg bg-brand-50 text-brand-600">
+                    <a.icon size={18} />
+                  </span>
+                  <div className="flex-1">
+                    <p className="text-sm font-semibold text-ink-900 group-hover:text-brand-700 transition-colors">
+                      {a.title}
+                    </p>
+                    <p className="text-xs text-ink-500">{a.description}</p>
                   </div>
-                  <h3 className="font-semibold text-gray-800 group-hover:text-rose-500 transition-colors">
-                    {action.title}
-                  </h3>
-                  <p className="text-sm text-gray-500">{action.description}</p>
-                </Link>
-              );
-            })}
+                  <ArrowRight size={14} className="text-ink-400 group-hover:text-brand-600 transition-colors" />
+                </div>
+              </Link>
+            ))}
           </div>
 
-          {/* Recent Orders Preview */}
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-            <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
-              <h2 className="font-semibold text-gray-800">Recent Orders</h2>
-              <Link href="/admin-orders" className="text-sm text-rose-500 hover:text-rose-600 transition-colors flex items-center gap-1">
-                View all <ArrowRight size={16} />
+          {/* Recent orders */}
+          <div className="bg-surface rounded-xl border border-border overflow-hidden">
+            <div className="px-5 py-4 border-b border-border flex items-center justify-between">
+              <h2 className="text-sm font-semibold text-ink-900">Recent orders</h2>
+              <Link
+                href="/admin-orders"
+                className="text-sm font-medium text-brand-600 hover:text-brand-700 inline-flex items-center gap-1"
+              >
+                View all
+                <ArrowRight size={14} />
               </Link>
             </div>
-            
-            <div className="p-6 text-center text-gray-500">
-              <p>Orders will appear here once customers place them</p>
-            </div>
+
+            {loading ? (
+              <div className="p-5 space-y-2">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="h-10 bg-ink-100 rounded animate-pulse" />
+                ))}
+              </div>
+            ) : recentOrders.length === 0 ? (
+              <div className="p-10 text-center">
+                <ShoppingBag size={28} className="text-ink-300 mx-auto mb-2" />
+                <p className="text-sm text-ink-600 font-medium">No orders yet</p>
+                <p className="text-xs text-ink-500 mt-1">
+                  Orders will appear here once customers check out.
+                </p>
+              </div>
+            ) : (
+              <ul className="divide-y divide-border">
+                {recentOrders.map((o: any) => (
+                  <li key={o.id} className="px-5 py-3.5 flex items-center gap-4">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium text-ink-900 tabular-nums">
+                        {o.orderNumber || '—'}
+                      </p>
+                      <p className="text-xs text-ink-500 truncate">
+                        {o.customer?.name || '—'} · {o.items?.length || 0} items
+                      </p>
+                    </div>
+                    <span
+                      className={`inline-flex px-2 py-0.5 text-[11px] font-medium rounded-full border ${
+                        STATUS_TONE[o.status] || STATUS_TONE.pending
+                      }`}
+                    >
+                      {o.status || 'pending'}
+                    </span>
+                    <span className="text-sm font-semibold text-ink-900 tabular-nums w-24 text-right">
+                      ₦{(o.total || 0).toLocaleString()}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
       </main>

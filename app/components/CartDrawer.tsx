@@ -4,9 +4,26 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, ShoppingBag, Trash2, Plus, Minus } from 'lucide-react';
 import { useCart } from '@/app/providers/CartProvider';
 import Link from 'next/link';
+import { useEffect } from 'react';
 
 export const CartDrawer = () => {
-  const { items, removeItem, updateQuantity, total, itemCount, clearCart, isOpen, setIsOpen } = useCart();
+  const { items, removeItem, updateQuantity, total, itemCount, clearCart, isOpen, setIsOpen } =
+    useCart();
+
+  useEffect(() => {
+    document.body.style.overflow = isOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    if (isOpen) window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, setIsOpen]);
 
   return (
     <AnimatePresence>
@@ -16,121 +33,154 @@ export const CartDrawer = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50"
+            className="fixed inset-0 bg-ink-900/50 z-50"
             onClick={() => setIsOpen(false)}
+            aria-hidden="true"
           />
-          
-          <motion.div
+
+          <motion.aside
+            role="dialog"
+            aria-modal="true"
+            aria-label="Shopping cart"
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
-            transition={{ type: 'spring', damping: 25 }}
-            className="fixed right-0 top-0 h-full w-full max-w-md bg-white z-50 shadow-2xl"
+            transition={{ type: 'tween', duration: 0.25, ease: 'easeOut' }}
+            className="fixed right-0 top-0 h-full w-full max-w-md bg-surface z-50 flex flex-col shadow-lift"
           >
-            <div className="flex flex-col h-full">
-              <div className="flex items-center justify-between p-4 border-b border-pink-100 bg-pink-50/30">
-                <div className="flex items-center gap-3">
-                  <ShoppingBag size={20} className="text-pink-500" />
-                  <h2 className="text-lg font-bold text-gray-800">Your Cart</h2>
-                  <span className="text-xs bg-pink-400 text-white px-2 py-0.5 rounded-full">
-                    {itemCount} items
+            {/* Header */}
+            <div className="flex items-center justify-between px-5 py-4 border-b border-border">
+              <div className="flex items-center gap-2.5">
+                <ShoppingBag size={18} className="text-ink-800" />
+                <h2 className="text-base font-semibold text-ink-900">Cart</h2>
+                {itemCount > 0 && (
+                  <span className="text-xs font-medium text-ink-500">
+                    {itemCount} {itemCount === 1 ? 'item' : 'items'}
                   </span>
-                </div>
-                <button
-                  onClick={() => setIsOpen(false)}
-                  className="p-2 hover:bg-pink-100 rounded-full transition-colors"
-                >
-                  <X size={20} className="text-gray-500" />
-                </button>
+                )}
               </div>
-              
-              <div className="flex-1 overflow-y-auto p-4 space-y-3">
-                {items.length === 0 ? (
-                  <div className="text-center py-12">
-                    <div className="w-20 h-20 bg-pink-50 rounded-full flex items-center justify-center text-4xl mx-auto mb-4">
-                      🍦
-                    </div>
-                    <p className="text-gray-500">Your cart is empty</p>
-                    <p className="text-sm text-gray-400">Add some delicious ice cream!</p>
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                aria-label="Close cart"
+                className="p-2 -mr-1 rounded-full hover:bg-ink-100 transition-colors"
+              >
+                <X size={18} className="text-ink-600" />
+              </button>
+            </div>
+
+            {/* Items */}
+            <div className="flex-1 overflow-y-auto px-5 py-4">
+              {items.length === 0 ? (
+                <div className="h-full flex flex-col items-center justify-center text-center py-16">
+                  <div className="w-16 h-16 rounded-full bg-ink-100 flex items-center justify-center mb-4">
+                    <ShoppingBag size={24} className="text-ink-400" />
                   </div>
-                ) : (
-                  items.map((item) => (
-                    <div key={item.id} className="bg-pink-50/50 rounded-2xl p-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center text-2xl shadow-sm">
-                          {item.emoji || '🍦'}
-                        </div>
-                        
-                        <div className="flex-1 min-w-0">
-                          <p className="font-semibold text-gray-800 text-sm truncate">
-                            {item.name}
-                          </p>
-                          <p className="text-xs text-gray-500">{item.size}</p>
-                          <p className="text-sm font-bold text-pink-500">
-                            ₦{item.price.toLocaleString()}
-                          </p>
-                        </div>
-                        
-                        <div className="flex items-center gap-2">
+                  <p className="text-ink-800 font-medium">Your cart is empty</p>
+                  <p className="text-sm text-ink-500 mt-1 max-w-[220px]">
+                    Browse the shop and add something you like.
+                  </p>
+                  <Link
+                    href="/menu"
+                    onClick={() => setIsOpen(false)}
+                    className="mt-5 inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg bg-brand-600 text-white hover:bg-brand-700 transition-colors"
+                  >
+                    Browse shop
+                  </Link>
+                </div>
+              ) : (
+                <ul className="space-y-3">
+                  {items.map((item) => (
+                    <li key={item.id} className="flex gap-3 py-2">
+                      <div className="w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden bg-ink-100">
+                        <img
+                          src={item.image || '/images/placeholder.jpg'}
+                          alt={item.name}
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            e.currentTarget.src = '/images/placeholder.jpg';
+                          }}
+                        />
+                      </div>
+
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-ink-900 truncate">
+                          {item.name}
+                        </p>
+                        <p className="text-xs text-ink-500 mt-0.5">
+                          Size: {item.size}
+                        </p>
+                        <p className="text-sm font-semibold text-ink-900 mt-1 tabular-nums">
+                          ₦{item.price.toLocaleString()}
+                        </p>
+
+                        <div className="flex items-center justify-between mt-2">
+                          <div className="inline-flex items-center border border-border rounded-md">
+                            <button
+                              type="button"
+                              onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                              aria-label="Decrease quantity"
+                              className="p-1.5 hover:bg-ink-100 rounded-l-md transition-colors"
+                            >
+                              <Minus size={12} className="text-ink-600" />
+                            </button>
+                            <span className="w-8 text-center text-sm font-medium tabular-nums">
+                              {item.quantity}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                              aria-label="Increase quantity"
+                              className="p-1.5 hover:bg-ink-100 rounded-r-md transition-colors"
+                            >
+                              <Plus size={12} className="text-ink-600" />
+                            </button>
+                          </div>
+
                           <button
-                            onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                            className="w-7 h-7 rounded-full bg-white shadow-sm hover:bg-pink-50 flex items-center justify-center text-pink-500 transition-colors"
-                          >
-                            <Minus size={12} />
-                          </button>
-                          
-                          <span className="w-6 text-center text-sm font-semibold">
-                            {item.quantity}
-                          </span>
-                          
-                          <button
-                            onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                            className="w-7 h-7 rounded-full bg-pink-400 hover:bg-pink-500 flex items-center justify-center text-white transition-colors shadow-sm"
-                          >
-                            <Plus size={12} />
-                          </button>
-                          
-                          <button
+                            type="button"
                             onClick={() => removeItem(item.id)}
-                            className="p-1.5 hover:bg-red-50 rounded-lg transition-colors text-gray-400 hover:text-red-500"
+                            aria-label={`Remove ${item.name}`}
+                            className="p-1.5 text-ink-400 hover:text-danger hover:bg-red-50 rounded-md transition-colors"
                           >
                             <Trash2 size={14} />
                           </button>
                         </div>
                       </div>
-                    </div>
-                  ))
-                )}
-              </div>
-              
-              {items.length > 0 && (
-                <div className="border-t border-pink-100 p-4 bg-white">
-                  <div className="flex justify-between items-center mb-3">
-                    <span className="text-gray-600">Total</span>
-                    <span className="text-2xl font-bold text-pink-500">
-                      ₦{total.toLocaleString()}
-                    </span>
-                  </div>
-                  
-                  <div className="flex gap-2">
-                    <button
-                      onClick={clearCart}
-                      className="flex-1 py-3 bg-gray-100 text-gray-600 font-semibold rounded-xl hover:bg-gray-200 transition-colors"
-                    >
-                      Clear
-                    </button>
-                    <Link
-                      href="/checkout"
-                      onClick={() => setIsOpen(false)}
-                      className="flex-1 py-3 bg-gradient-to-r from-pink-400 to-rose-400 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all text-center"
-                    >
-                      Checkout
-                    </Link>
-                  </div>
-                </div>
+                    </li>
+                  ))}
+                </ul>
               )}
             </div>
-          </motion.div>
+
+            {/* Footer */}
+            {items.length > 0 && (
+              <div className="border-t border-border px-5 py-4 bg-surface">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-sm text-ink-600">Subtotal</span>
+                  <span className="text-xl font-semibold text-ink-900 tabular-nums">
+                    ₦{total.toLocaleString()}
+                  </span>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={clearCart}
+                    className="px-4 py-2.5 text-sm font-medium rounded-lg border border-border text-ink-600 hover:bg-ink-50 transition-colors"
+                  >
+                    Clear
+                  </button>
+                  <Link
+                    href="/checkout"
+                    onClick={() => setIsOpen(false)}
+                    className="flex-1 text-center px-4 py-2.5 text-sm font-medium rounded-lg bg-brand-600 text-white hover:bg-brand-700 transition-colors"
+                  >
+                    Checkout
+                  </Link>
+                </div>
+              </div>
+            )}
+          </motion.aside>
         </>
       )}
     </AnimatePresence>

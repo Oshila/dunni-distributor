@@ -2,10 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { db } from '@/app/lib/firebase';
-import { collection, getDocs, query, orderBy, doc, updateDoc } from 'firebase/firestore';
-import { Header } from '@/app/components/Header';
-import { Footer } from '@/app/components/Footer';
+import { getOrders, updateOrderStatus } from '@/app/services/orderService';
+import { AdminSidebar } from '@/app/components/admin/AdminSidebar';
+import { ShoppingBag } from 'lucide-react';
 
 export default function AdminOrdersPage() {
   const router = useRouter();
@@ -25,107 +24,112 @@ export default function AdminOrdersPage() {
 
   const fetchOrders = async () => {
     setLoading(true);
-    try {
-      const q = query(collection(db, 'orders'), orderBy('createdAt', 'desc'));
-      const querySnapshot = await getDocs(q);
-      const ordersList: any[] = [];
-      querySnapshot.forEach((doc) => {
-        ordersList.push({ id: doc.id, ...doc.data() });
-      });
-      setOrders(ordersList);
-    } catch (error) {
-      console.error('Error fetching orders:', error);
-    }
+    const result = await getOrders();
+    if (result.success) setOrders(result.orders);
     setLoading(false);
   };
 
   const handleStatusUpdate = async (orderId: string, status: string) => {
-    try {
-      const orderRef = doc(db, 'orders', orderId);
-      await updateDoc(orderRef, { status });
-      fetchOrders();
-    } catch (error) {
-      console.error('Error updating order:', error);
-    }
+    const result = await updateOrderStatus(orderId, status);
+    if (result.success) fetchOrders();
   };
 
-  if (!isAuthenticated) {
-    return null;
-  }
+  const handleLogout = () => {
+    localStorage.removeItem('adminAuth');
+    router.push('/admin');
+  };
+
+  if (!isAuthenticated) return null;
+
+  const statusStyles: Record<string, string> = {
+    pending: 'bg-amber-50 text-amber-700 border-amber-200',
+    processing: 'bg-blue-50 text-blue-700 border-blue-200',
+    completed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    cancelled: 'bg-ink-100 text-ink-600 border-ink-200',
+  };
 
   return (
-    <>
-      <Header />
-      <main className="pt-24 pb-20 min-h-screen bg-gradient-to-b from-rose-50 to-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-800">Manage Orders</h1>
-              <p className="text-gray-500">View and update order status</p>
-            </div>
-            <button onClick={() => router.push('/admin/dashboard')} className="px-4 py-2 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 transition-colors">
-              ← Back to Dashboard
-            </button>
+    <div className="min-h-screen bg-canvas">
+      <AdminSidebar onLogout={handleLogout} />
+
+      <main className="lg:ml-64 p-6">
+        <div className="max-w-6xl mx-auto">
+          <div className="mb-8">
+            <h1 className="text-2xl font-semibold text-ink-900">Orders</h1>
+            <p className="text-sm text-ink-500 mt-1">View and update order status.</p>
           </div>
 
           {loading ? (
-            <div className="text-center py-12"><p className="text-gray-500">Loading orders...</p></div>
+            <div className="bg-surface rounded-xl border border-border p-12 text-center">
+              <p className="text-sm text-ink-500">Loading orders…</p>
+            </div>
           ) : orders.length === 0 ? (
-            <div className="text-center py-12 bg-white rounded-3xl shadow-sm border border-rose-100">
-              <p className="text-gray-500">No orders yet</p>
+            <div className="bg-surface rounded-xl border border-border p-12 text-center">
+              <ShoppingBag size={40} className="text-ink-300 mx-auto mb-3" />
+              <p className="text-ink-600 font-medium">No orders yet</p>
+              <p className="text-sm text-ink-500 mt-1">Orders will appear here once customers check out.</p>
             </div>
           ) : (
-            <div className="bg-white rounded-2xl shadow-sm border border-rose-100 overflow-hidden">
+            <div className="bg-surface rounded-xl border border-border overflow-hidden">
               <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-gray-50">
+                <table className="w-full text-sm">
+                  <thead className="bg-ink-50 border-b border-border">
                     <tr>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Order #</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Customer</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Items</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Total</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Action</th>
+                      {['Order', 'Customer', 'Items', 'Total', 'Status', 'Date', ''].map((h) => (
+                        <th
+                          key={h}
+                          className="px-5 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wide"
+                        >
+                          {h}
+                        </th>
+                      ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
-                    {orders.map((order) => (
-                      <tr key={order.id} className="hover:bg-gray-50 transition-colors">
-                        <td className="px-6 py-4 font-medium text-rose-500">{order.orderNumber || 'N/A'}</td>
-                        <td className="px-6 py-4">
-                          <p className="font-medium text-gray-800">{order.customer?.name || 'N/A'}</p>
-                          <p className="text-sm text-gray-500">{order.customer?.phone || 'N/A'}</p>
-                        </td>
-                        <td className="px-6 py-4 text-sm text-gray-600">{order.items?.length || 0} items</td>
-                        <td className="px-6 py-4 font-bold text-gray-800">₦{(order.total || 0).toLocaleString()}</td>
-                        <td className="px-6 py-4">
-                          <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                            order.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
-                            order.status === 'processing' ? 'bg-blue-100 text-blue-700' :
-                            order.status === 'completed' ? 'bg-green-100 text-green-700' :
-                            'bg-gray-100 text-gray-700'
-                          }`}>
-                            {order.status || 'pending'}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4 text-sm text-gray-500">
-                          {order.createdAt?.toDate?.() ? order.createdAt.toDate().toLocaleDateString() : 'N/A'}
-                        </td>
-                        <td className="px-6 py-4">
-                          <select
-                            value={order.status || 'pending'}
-                            onChange={(e) => handleStatusUpdate(order.id, e.target.value)}
-                            className="px-3 py-1 rounded-lg text-xs font-medium border border-gray-200 focus:border-rose-400 focus:outline-none"
-                          >
-                            <option value="pending">Pending</option>
-                            <option value="processing">Processing</option>
-                            <option value="completed">Completed</option>
-                            <option value="cancelled">Cancelled</option>
-                          </select>
-                        </td>
-                      </tr>
-                    ))}
+                  <tbody className="divide-y divide-border">
+                    {orders.map((order) => {
+                      const date =
+                        order.createdAt?.toDate?.()?.toLocaleDateString?.() || '—';
+                      return (
+                        <tr key={order.id} className="hover:bg-ink-50 transition-colors">
+                          <td className="px-5 py-3.5 font-medium text-ink-900 tabular-nums">
+                            {order.orderNumber || '—'}
+                          </td>
+                          <td className="px-5 py-3.5">
+                            <p className="font-medium text-ink-900">{order.customer?.name || '—'}</p>
+                            <p className="text-xs text-ink-500">{order.customer?.phone || ''}</p>
+                          </td>
+                          <td className="px-5 py-3.5 text-ink-600">
+                            {order.items?.length || 0} items
+                          </td>
+                          <td className="px-5 py-3.5 font-semibold text-ink-900 tabular-nums">
+                            ₦{(order.total || 0).toLocaleString()}
+                          </td>
+                          <td className="px-5 py-3.5">
+                            <span
+                              className={`inline-flex px-2 py-0.5 text-xs font-medium rounded-full border ${
+                                statusStyles[order.status] || statusStyles.pending
+                              }`}
+                            >
+                              {order.status || 'pending'}
+                            </span>
+                          </td>
+                          <td className="px-5 py-3.5 text-ink-500 text-xs">{date}</td>
+                          <td className="px-5 py-3.5">
+                            <select
+                              value={order.status || 'pending'}
+                              onChange={(e) => handleStatusUpdate(order.id, e.target.value)}
+                              aria-label={`Update status for order ${order.orderNumber || order.id}`}
+                              className="px-2 py-1.5 text-xs font-medium rounded-md border border-border bg-surface focus:border-brand-500 focus:outline-none"
+                            >
+                              <option value="pending">Pending</option>
+                              <option value="processing">Processing</option>
+                              <option value="completed">Completed</option>
+                              <option value="cancelled">Cancelled</option>
+                            </select>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -133,7 +137,6 @@ export default function AdminOrdersPage() {
           )}
         </div>
       </main>
-      <Footer />
-    </>
+    </div>
   );
 }
